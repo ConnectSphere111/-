@@ -1,0 +1,3949 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>সেভিং টাকা - সেন্ড মানি</title>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js">
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html,
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: radial-gradient(ellipse at top left, #0b1a2e, #0a1525);
+        }
+
+        body {
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1a2e;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(145deg, #f5c842, #d4a020);
+            border-radius: 10px;
+        }
+
+        /* ===== APP CONTAINER ===== */
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 48px;
+            padding: 24px 20px 32px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 215, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 215, 0, 0.08);
+            transition: all 0.3s ease;
+            animation: slideUp 0.5s ease;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        @keyframes slideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===== BRAND ===== */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            color: #f5e56b;
+            text-shadow: 0 2px 12px rgba(245, 200, 66, 0.25);
+        }
+        .brand i {
+            font-size: 30px;
+            color: #f7d44a;
+            filter: drop-shadow(0 0 12px rgba(245, 200, 66, 0.3));
+            animation: pulseIcon 2s infinite ease-in-out;
+        }
+        @keyframes pulseIcon {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        .brand h1 {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #f5e56b, #d4a020);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .brand small {
+            font-size: 12px;
+            color: #8aaac8;
+            margin-left: auto;
+            background: rgba(26, 47, 68, 0.7);
+            padding: 4px 16px;
+            border-radius: 40px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(4px);
+        }
+        .brand small i {
+            font-size: 8px;
+            color: #4caf50;
+            filter: drop-shadow(0 0 6px #4caf50);
+            animation: blink 1.2s infinite;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* ===== TAB BAR ===== */
+        .tab-bar {
+            display: flex;
+            background: rgba(22, 43, 59, 0.7);
+            border-radius: 60px;
+            padding: 5px;
+            margin: 12px 0 20px;
+            border: 1px solid rgba(45, 74, 96, 0.4);
+            backdrop-filter: blur(4px);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px 0;
+            border: none;
+            background: transparent;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 14px;
+            color: #8aaac8;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        .tab-btn i {
+            font-size: 15px;
+        }
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(145deg, #f5c842, #d4a020);
+            border-radius: 40px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+        .tab-btn.active {
+            color: #0b1a2a;
+            box-shadow: 0 4px 20px rgba(245, 200, 66, 0.35);
+        }
+        .tab-btn.active::before {
+            opacity: 1;
+        }
+        .tab-btn:not(.active):hover {
+            color: #d4e4f5;
+            transform: translateY(-1px);
+        }
+
+        /* ===== TAB PANEL ===== */
+        .tab-panel {
+            display: none;
+            animation: fadeSlide 0.35s ease;
+        }
+        .tab-panel.active-panel {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== CARD ===== */
+        .card {
+            background: rgba(30, 51, 71, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 32px;
+            padding: 24px 20px;
+            margin: 14px 0;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(52, 80, 102, 0.3);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: rgba(245, 200, 66, 0.15);
+        }
+
+        /* ===== INPUT GROUP ===== */
+        .input-group {
+            margin-bottom: 18px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #b8d0e8;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+        .input-group label i {
+            margin-right: 6px;
+            color: #f5c842;
+        }
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(13, 31, 45, 0.8);
+            border: 2px solid rgba(47, 74, 96, 0.5);
+            border-radius: 30px;
+            font-size: 16px;
+            color: #f0f6fc;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #f5c842;
+            box-shadow: 0 0 0 4px rgba(245, 200, 66, 0.12), 0 0 20px rgba(245, 200, 66, 0.05);
+            background: rgba(13, 31, 45, 0.95);
+            transform: scale(1.01);
+        }
+        .input-group input::placeholder {
+            color: #5a7a96;
+            font-weight: 300;
+        }
+        .input-group select option {
+            background: #1e3347;
+            color: #f0f6fc;
+        }
+        .input-group .error-text {
+            color: #e74c3c;
+            font-size: 12px;
+            display: block;
+            margin-top: 4px;
+        }
+        .input-group .success-text {
+            color: #2ecc71;
+            font-size: 12px;
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 17px;
+            color: #0c1d2b;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 60px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .btn:active::after {
+            opacity: 1;
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn-primary {
+            background: linear-gradient(145deg, #f5c842, #d4a020);
+            box-shadow: 0 6px 24px rgba(245, 200, 66, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(245, 200, 66, 0.4);
+        }
+        .btn-success {
+            background: linear-gradient(145deg, #2ecc71, #1fa85a);
+            color: white;
+            box-shadow: 0 6px 24px rgba(46, 204, 113, 0.3);
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(46, 204, 113, 0.4);
+        }
+        .btn-danger {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+            box-shadow: 0 6px 24px rgba(231, 76, 60, 0.3);
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(231, 76, 60, 0.4);
+        }
+        .btn-withdraw {
+            background: linear-gradient(145deg, #e67e22, #d35400);
+            color: white;
+            box-shadow: 0 6px 24px rgba(230, 126, 34, 0.3);
+        }
+        .btn-withdraw:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(230, 126, 34, 0.4);
+        }
+        .btn-edit {
+            background: linear-gradient(145deg, #3498db, #2471a3);
+            color: white;
+            box-shadow: 0 4px 16px rgba(52, 152, 219, 0.3);
+            font-size: 14px;
+            padding: 10px 16px;
+            width: auto;
+        }
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 13px;
+            margin: 0;
+            width: auto;
+        }
+        .btn-admin-panel {
+            background: linear-gradient(145deg, #9b59b6, #7d3c98);
+            color: white;
+            box-shadow: 0 6px 24px rgba(155, 89, 182, 0.3);
+        }
+        .btn-admin-panel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(155, 89, 182, 0.4);
+        }
+        .btn-send-money {
+            background: linear-gradient(145deg, #2196F3, #0d47a1);
+            color: white;
+            box-shadow: 0 6px 24px rgba(33, 150, 243, 0.3);
+            padding: 16px;
+            font-size: 18px;
+        }
+        .btn-send-money:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(33, 150, 243, 0.4);
+        }
+        .btn-send-money img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: white;
+            padding: 2px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        .btn-logout {
+            background: linear-gradient(145deg, #c0392b, #922b21);
+            color: white;
+            box-shadow: 0 4px 16px rgba(192, 57, 43, 0.3);
+            width: auto;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(192, 57, 43, 0.4);
+        }
+        .btn-chat {
+            background: linear-gradient(145deg, #6c5ce7, #4834d4);
+            color: white;
+            box-shadow: 0 6px 24px rgba(108, 92, 231, 0.3);
+        }
+        .btn-chat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(108, 92, 231, 0.4);
+        }
+        .btn-profile {
+            background: linear-gradient(145deg, #00b894, #00a381);
+            color: white;
+            box-shadow: 0 6px 24px rgba(0, 184, 148, 0.3);
+        }
+        .btn-profile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(0, 184, 148, 0.4);
+        }
+        .btn-settings {
+            background: linear-gradient(145deg, #fdcb6e, #f39c12);
+            color: #0b1a2a;
+            box-shadow: 0 6px 24px rgba(253, 203, 110, 0.3);
+        }
+        .btn-settings:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(253, 203, 110, 0.4);
+        }
+        .btn-disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-disabled:hover {
+            transform: none !important;
+        }
+
+        /* ===== BALANCE BOX ===== */
+        .balance-box {
+            background: linear-gradient(135deg, rgba(16, 36, 51, 0.9), rgba(10, 25, 40, 0.95));
+            border-radius: 40px;
+            padding: 22px 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-left: 6px solid #f5c842;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .balance-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(245, 200, 66, 0.05), transparent);
+            border-radius: 50%;
+        }
+        .balance-box span {
+            color: #b0cce8;
+            font-size: 15px;
+            font-weight: 500;
+            z-index: 1;
+        }
+        .balance-box .amount {
+            font-size: 34px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f5e56b, #d4a020);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+        .balance-box .amount.update {
+            animation: balancePop 0.4s ease;
+        }
+        @keyframes balancePop {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.12);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* ===== ACTION GRID ===== */
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .action-grid .btn {
+            padding: 14px 10px;
+            font-size: 14px;
+            margin: 0;
+            min-height: 56px;
+        }
+        .action-grid .btn i {
+            font-size: 18px;
+        }
+        .action-grid .btn-send-action {
+            background: linear-gradient(145deg, #2196F3, #0d47a1);
+            color: white;
+            box-shadow: 0 4px 16px rgba(33, 150, 243, 0.25);
+        }
+        .action-grid .btn-send-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.35);
+        }
+        .action-grid .btn-send-action img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: white;
+            padding: 2px;
+        }
+        .action-grid .btn:not(.btn-send-action) {
+            background: rgba(30, 51, 71, 0.7);
+            color: #d4e4f5;
+            border: 1px solid rgba(52, 80, 102, 0.3);
+            box-shadow: none;
+        }
+        .action-grid .btn:not(.btn-send-action):hover {
+            background: rgba(40, 65, 85, 0.9);
+            border-color: rgba(245, 200, 66, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* ===== STATUS MESSAGE ===== */
+        .status-msg {
+            background: rgba(26, 51, 71, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 30px;
+            padding: 14px 20px;
+            margin: 12px 0 0;
+            color: #d7e6fa;
+            border-left: 4px solid #f5c842;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        .status-msg i {
+            margin-right: 8px;
+        }
+        .status-msg.error {
+            border-left-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+        }
+        .status-msg.success {
+            border-left-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.05);
+        }
+        .status-msg.warning {
+            border-left-color: #f39c12;
+            background: rgba(243, 156, 18, 0.05);
+        }
+
+        /* ===== TOGGLE LINK ===== */
+        .toggle-link {
+            color: #f5c842;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            transition: color 0.3s ease;
+        }
+        .toggle-link:hover {
+            color: #fff;
+        }
+
+        /* ===== FLEX ROW ===== */
+        .flex-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* ===== PROFILE PIC ===== */
+        .profile-pic {
+            background: linear-gradient(145deg, #2b4a62, #1a3347);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f5c842;
+            font-size: 24px;
+            border: 2px solid rgba(245, 200, 66, 0.2);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .profile-pic:hover {
+            border-color: #f5c842;
+            transform: scale(1.05);
+        }
+        .user-info {
+            flex: 1;
+            color: #c8dcee;
+        }
+        .user-info strong {
+            font-size: 17px;
+            color: #f0f6fc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .user-info strong:hover {
+            color: #f5e56b;
+        }
+        .user-info .phone {
+            font-size: 13px;
+            color: #7aa0be;
+            display: block;
+        }
+        .user-info .last-login {
+            font-size: 11px;
+            color: #5a7a96;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* ===== ADMIN BADGE ===== */
+        .admin-badge {
+            background: linear-gradient(145deg, #9b59b6, #7d3c98);
+            color: white;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-left: 8px;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(155, 89, 182, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== TRANSACTION ITEM ===== */
+        .transaction-item {
+            background: rgba(13, 31, 45, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 20px;
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            border-left: 4px solid #f5c842;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: all 0.3s ease;
+        }
+        .transaction-item:hover {
+            background: rgba(20, 45, 65, 0.8);
+            transform: translateX(4px);
+        }
+        .transaction-item .info {
+            color: #b8cfec;
+            flex: 1;
+        }
+        .transaction-item .info strong {
+            font-size: 15px;
+            color: #f5e56b;
+        }
+        .transaction-item .info small {
+            color: #5a7a96;
+            display: block;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+        .transaction-item .info .amount-display {
+            font-size: 19px;
+            font-weight: 700;
+            color: #f5e56b;
+            margin: 4px 0;
+        }
+        .transaction-item .status-badge {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+        }
+        .status-pending {
+            background: rgba(243, 156, 18, 0.2);
+            color: #f39c12;
+            border: 1px solid rgba(243, 156, 18, 0.2);
+        }
+        .status-approved {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+            border: 1px solid rgba(46, 204, 113, 0.15);
+        }
+        .status-rejected {
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.15);
+        }
+
+        /* ===== ADMIN ACTIONS ===== */
+        .admin-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .admin-actions .btn {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* ===== PENDING COUNT ===== */
+        .pending-count {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 8px;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        /* ===== REQUEST TYPE ===== */
+        .request-type {
+            font-size: 12px;
+            padding: 2px 12px;
+            border-radius: 12px;
+            margin-left: 6px;
+            font-weight: 600;
+        }
+        .type-deposit {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+        }
+        .type-withdraw {
+            background: rgba(230, 126, 34, 0.15);
+            color: #e67e22;
+        }
+        .type-recharge {
+            background: rgba(52, 152, 219, 0.15);
+            color: #3498db;
+        }
+
+        /* ===== ADMIN NUMBER BOX ===== */
+        .admin-number-box {
+            background: rgba(13, 31, 45, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 20px;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            border: 2px dashed rgba(245, 200, 66, 0.15);
+            transition: all 0.3s ease;
+        }
+        .admin-number-box:hover {
+            border-color: rgba(245, 200, 66, 0.3);
+        }
+        .admin-number-box .number-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(26, 51, 71, 0.5);
+        }
+        .admin-number-box .number-row:last-child {
+            border-bottom: none;
+        }
+        .admin-number-box .number-label {
+            color: #7aa0be;
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 60px;
+        }
+        .admin-number-box .number {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f5e56b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            flex: 1;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+        .admin-number-box .number:hover {
+            background: rgba(245, 200, 66, 0.05);
+            color: #fff;
+        }
+        .admin-number-box .number i {
+            font-size: 15px;
+            color: #3498db;
+            transition: all 0.3s ease;
+        }
+        .admin-number-box .number:hover i {
+            color: #5dade2;
+            transform: scale(1.1);
+        }
+        .admin-number-box .copy-msg {
+            font-size: 12px;
+            color: #2ecc71;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* ===== EDIT NUMBER FORM ===== */
+        .edit-number-form {
+            display: none;
+            margin-top: 12px;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 14px;
+            background: rgba(13, 31, 45, 0.8);
+            border-radius: 20px;
+            border: 1px solid rgba(52, 80, 102, 0.3);
+            animation: fadeSlide 0.3s ease;
+        }
+        .edit-number-form.show {
+            display: flex;
+        }
+        .edit-number-form input {
+            flex: 1;
+            padding: 10px 16px;
+            background: rgba(26, 51, 71, 0.8);
+            border: 2px solid rgba(47, 74, 96, 0.5);
+            border-radius: 30px;
+            font-size: 16px;
+            color: #f0f6fc;
+            outline: none;
+            min-width: 150px;
+        }
+        .edit-number-form input:focus {
+            border-color: #f5c842;
+            box-shadow: 0 0 0 4px rgba(245, 200, 66, 0.1);
+        }
+        .edit-number-form .btn {
+            flex: 0 0 auto;
+            padding: 10px 22px;
+            font-size: 14px;
+            width: auto;
+            margin: 0;
+        }
+
+        /* ===== DEPOSIT INSTRUCTION ===== */
+        .deposit-instruction {
+            background: rgba(26, 51, 71, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 20px;
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            border-left: 4px solid #f5c842;
+            color: #c8dcee;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        .deposit-instruction strong {
+            color: #f5e56b;
+        }
+        .deposit-instruction .highlight {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        /* ===== PAYMENT METHOD GRID ===== */
+        .payment-method-grid {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .payment-method-card {
+            flex: 1;
+            background: rgba(13, 31, 45, 0.7);
+            border: 2px solid rgba(47, 74, 96, 0.3);
+            border-radius: 18px;
+            padding: 14px 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .payment-method-card:hover {
+            border-color: rgba(245, 200, 66, 0.4);
+            transform: translateY(-2px);
+        }
+        .payment-method-card.selected {
+            border-color: #f5c842;
+            background: rgba(26, 51, 71, 0.8);
+            box-shadow: 0 0 30px rgba(245, 200, 66, 0.08);
+        }
+        .payment-method-card img {
+            width: 100%;
+            max-width: 80px;
+            height: auto;
+            border-radius: 12px;
+            margin-bottom: 6px;
+        }
+        .payment-method-card .method-name {
+            color: #c8dcee;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .payment-method-card .method-name i {
+            margin-right: 4px;
+        }
+        .payment-method-card .check-mark {
+            display: none;
+            color: #2ecc71;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .payment-method-card.selected .check-mark {
+            display: block;
+        }
+        .payment-method-card .method-label {
+            font-size: 11px;
+            color: #5a7a96;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* ===== WITHDRAW METHOD GRID ===== */
+        .withdraw-method-grid {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .withdraw-method-card {
+            flex: 1;
+            background: rgba(13, 31, 45, 0.7);
+            border: 2px solid rgba(47, 74, 96, 0.3);
+            border-radius: 18px;
+            padding: 14px 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .withdraw-method-card:hover {
+            border-color: rgba(230, 126, 34, 0.4);
+            transform: translateY(-2px);
+        }
+        .withdraw-method-card.selected {
+            border-color: #e67e22;
+            background: rgba(26, 51, 71, 0.8);
+            box-shadow: 0 0 30px rgba(230, 126, 34, 0.08);
+        }
+        .withdraw-method-card img {
+            width: 100%;
+            max-width: 70px;
+            height: auto;
+            border-radius: 12px;
+            margin-bottom: 6px;
+        }
+        .withdraw-method-card .method-name {
+            color: #c8dcee;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .withdraw-method-card .method-name i {
+            margin-right: 4px;
+        }
+        .withdraw-method-card .check-mark {
+            display: none;
+            color: #2ecc71;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .withdraw-method-card.selected .check-mark {
+            display: block;
+        }
+        .withdraw-method-card .method-label {
+            font-size: 11px;
+            color: #5a7a96;
+            display: block;
+            margin-top: 2px;
+        }
+        .withdraw-method-card.recharge-card img {
+            max-width: 70px;
+        }
+
+        /* ===== OPERATOR GRID ===== */
+        .operator-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .operator-card {
+            background: rgba(13, 31, 45, 0.7);
+            border: 2px solid rgba(47, 74, 96, 0.3);
+            border-radius: 16px;
+            padding: 10px 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .operator-card:hover {
+            border-color: rgba(52, 152, 219, 0.4);
+            transform: translateY(-2px);
+        }
+        .operator-card.selected {
+            border-color: #3498db;
+            background: rgba(26, 51, 71, 0.8);
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.08);
+        }
+        .operator-card img {
+            width: 100%;
+            max-width: 50px;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .operator-card .operator-name {
+            color: #c8dcee;
+            font-size: 11px;
+            font-weight: 600;
+            display: block;
+        }
+        .operator-card .check-mark {
+            display: none;
+            color: #2ecc71;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+        .operator-card.selected .check-mark {
+            display: block;
+        }
+
+        /* ===== ADMIN PAGE ===== */
+        .admin-page {
+            display: none;
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+            animation: slideUp 0.4s ease;
+        }
+        .admin-page.active {
+            display: block;
+        }
+        .back-btn {
+            background: transparent;
+            border: none;
+            color: #f5c842;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            margin-bottom: 14px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        .back-btn:hover {
+            color: #fff;
+            transform: translateX(-4px);
+        }
+        .back-btn i {
+            font-size: 18px;
+        }
+
+        /* ===== SECTION TITLE ===== */
+        .section-title {
+            color: #f5e56b;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title i {
+            font-size: 18px;
+        }
+
+        /* ===== BANNER SLIDER ===== */
+        .banner-slider {
+            position: relative;
+            width: 100%;
+            max-height: 200px;
+            overflow: hidden;
+            border-radius: 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            background: #0b1a2e;
+        }
+        .banner-slider .slides {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            height: 100%;
+        }
+        .banner-slider .slides .slide-item {
+            min-width: 100%;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .banner-slider .slides .slide-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 24px;
+        }
+        .banner-slider .slides .slide-item .slide-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+            color: white;
+        }
+        .banner-slider .slides .slide-item .slide-overlay h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        .banner-slider .slides .slide-item .slide-overlay p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        .banner-slider .dots {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 6px 12px;
+            border-radius: 30px;
+            backdrop-filter: blur(4px);
+            z-index: 10;
+        }
+        .banner-slider .dots .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            padding: 0;
+        }
+        .banner-slider .dots .dot.active {
+            background: #f5c842;
+            box-shadow: 0 0 12px rgba(245, 200, 66, 0.5);
+            transform: scale(1.2);
+        }
+        .banner-slider .dots .dot:hover {
+            background: rgba(255, 255, 255, 0.6);
+        }
+        .banner-slider .slide-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        .banner-slider .slide-btn:hover {
+            background: rgba(245, 200, 66, 0.7);
+            color: #0b1a2a;
+        }
+        .banner-slider .slide-btn.prev {
+            left: 8px;
+        }
+        .banner-slider .slide-btn.next {
+            right: 8px;
+        }
+        .banner-slider .slide-btn.hidden {
+            display: none;
+        }
+
+        /* ===== CHAT STYLES ===== */
+        .chat-list-item {
+            background: rgba(13, 31, 45, 0.7);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(47, 74, 96, 0.3);
+        }
+        .chat-list-item:hover {
+            background: rgba(20, 45, 65, 0.9);
+            border-color: rgba(245, 200, 66, 0.2);
+        }
+        .chat-list-item .chat-info {
+            flex: 1;
+            color: #c8dcee;
+        }
+        .chat-list-item .chat-info strong {
+            color: #f5e56b;
+            font-size: 15px;
+        }
+        .chat-list-item .chat-info small {
+            color: #5a7a96;
+            font-size: 12px;
+            display: block;
+        }
+        .chat-list-item .chat-info .chat-preview {
+            font-size: 13px;
+            color: #8aaac8;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+        .chat-list-item .chat-badge {
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .chat-list-item .chat-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .chat-list-item .chat-actions .btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin: 0;
+            width: auto;
+        }
+        .chat-container {
+            background: rgba(13, 31, 45, 0.8);
+            border-radius: 20px;
+            padding: 14px;
+            margin-top: 12px;
+            max-height: 450px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(47, 74, 96, 0.3);
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 320px;
+            padding-right: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .chat-messages .msg {
+            padding: 10px 14px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-break: break-word;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: fadeSlide 0.3s ease;
+        }
+        .chat-messages .msg.sent {
+            background: linear-gradient(145deg, #f5c842, #d4a020);
+            color: #0b1a2a;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-messages .msg.received {
+            background: rgba(30, 51, 71, 0.8);
+            color: #d4e4f5;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(52, 80, 102, 0.3);
+        }
+        .chat-messages .msg .msg-time {
+            font-size: 10px;
+            opacity: 0.6;
+            display: block;
+            margin-top: 4px;
+        }
+        .chat-input-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .chat-input-row input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(26, 51, 71, 0.8);
+            border: 2px solid rgba(47, 74, 96, 0.5);
+            border-radius: 30px;
+            color: #f0f6fc;
+            outline: none;
+            font-size: 15px;
+        }
+        .chat-input-row input:focus {
+            border-color: #f5c842;
+        }
+        .chat-input-row .btn {
+            width: auto;
+            padding: 12px 20px;
+            margin: 0;
+            font-size: 15px;
+        }
+        .chat-delete-btn {
+            background: transparent;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .chat-delete-btn:hover {
+            background: rgba(231, 76, 60, 0.15);
+        }
+        .chat-back-btn {
+            background: transparent;
+            border: none;
+            color: #f5c842;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 6px 0;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .chat-back-btn:hover {
+            color: #fff;
+        }
+        .chat-list-container {
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        /* ===== USER PROFILE CARD ===== */
+        .user-profile-card {
+            background: rgba(13, 31, 45, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(52, 80, 102, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .user-profile-card .profile-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #2b4a62, #1a3347);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #f5c842;
+            border: 2px solid rgba(245, 200, 66, 0.2);
+            flex-shrink: 0;
+        }
+        .user-profile-card .profile-details {
+            flex: 1;
+            color: #c8dcee;
+        }
+        .user-profile-card .profile-details .name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f5e56b;
+        }
+        .user-profile-card .profile-details .phone {
+            font-size: 14px;
+            color: #7aa0be;
+        }
+        .user-profile-card .profile-details .balance {
+            font-size: 14px;
+            color: #2ecc71;
+            font-weight: 600;
+        }
+        .user-profile-card .profile-details .status {
+            font-size: 12px;
+            padding: 2px 12px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+        .user-profile-card .profile-details .status.online {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+        .user-profile-card .profile-details .status.offline {
+            background: rgba(149, 165, 166, 0.2);
+            color: #95a5a6;
+        }
+
+        /* ===== SETTINGS PANEL ===== */
+        .settings-panel {
+            display: none;
+            animation: fadeSlide 0.3s ease;
+        }
+        .settings-panel.active {
+            display: block;
+        }
+        .settings-panel .settings-item {
+            background: rgba(13, 31, 45, 0.7);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(52, 80, 102, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .settings-panel .settings-item:hover {
+            background: rgba(20, 45, 65, 0.9);
+            border-color: rgba(245, 200, 66, 0.2);
+        }
+        .settings-panel .settings-item .icon {
+            font-size: 22px;
+            color: #f5c842;
+            width: 40px;
+            text-align: center;
+        }
+        .settings-panel .settings-item .info {
+            flex: 1;
+            color: #c8dcee;
+        }
+        .settings-panel .settings-item .info .title {
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+        .settings-panel .settings-item .info .desc {
+            font-size: 12px;
+            color: #5a7a96;
+        }
+        .settings-panel .settings-item .arrow {
+            color: #5a7a96;
+        }
+
+        /* ===== AMOUNT SELECT BUTTONS ===== */
+        .amount-select-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .amount-select-btn {
+            background: rgba(13, 31, 45, 0.7);
+            border: 2px solid rgba(47, 74, 96, 0.3);
+            border-radius: 16px;
+            padding: 10px 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            color: #c8dcee;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .amount-select-btn:hover {
+            border-color: rgba(245, 200, 66, 0.4);
+            transform: translateY(-2px);
+        }
+        .amount-select-btn.selected {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.2);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(231, 76, 60, 0.15);
+        }
+        .amount-select-btn.selected .check-mark {
+            display: block;
+        }
+        .amount-select-btn .check-mark {
+            display: none;
+            color: #e74c3c;
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        /* ===== NOTIFICATION ===== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(13, 31, 45, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(245, 200, 66, 0.2);
+            border-radius: 20px;
+            padding: 16px 24px;
+            max-width: 420px;
+            width: 90%;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            animation: slideDown 0.4s ease;
+        }
+        .notification.show {
+            display: flex;
+        }
+        .notification .notif-icon {
+            font-size: 24px;
+            color: #f5c842;
+        }
+        .notification .notif-text {
+            flex: 1;
+            color: #f0f6fc;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .notification .notif-close {
+            background: transparent;
+            border: none;
+            color: #5a7a96;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .notification.error .notif-icon {
+            color: #e74c3c;
+        }
+        .notification.success .notif-icon {
+            color: #2ecc71;
+        }
+        .notification.warning .notif-icon {
+            color: #f39c12;
+        }
+        @keyframes slideDown {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 420px) {
+            .app-container {
+                padding: 16px 12px;
+                border-radius: 32px;
+            }
+            .brand h1 {
+                font-size: 20px;
+            }
+            .brand i {
+                font-size: 24px;
+            }
+            .brand small {
+                font-size: 10px;
+                padding: 2px 12px;
+            }
+            .balance-box .amount {
+                font-size: 28px;
+            }
+            .action-grid {
+                gap: 8px;
+            }
+            .action-grid .btn {
+                font-size: 12px;
+                padding: 12px 8px;
+                min-height: 48px;
+            }
+            .transaction-item {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 12px 14px;
+            }
+            .transaction-item .info {
+                margin-bottom: 8px;
+            }
+            .admin-number-box .number-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+            }
+            .edit-number-form {
+                flex-direction: column;
+            }
+            .edit-number-form .btn {
+                width: 100%;
+            }
+            .payment-method-grid {
+                flex-direction: column;
+            }
+            .payment-method-card {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 10px 14px;
+            }
+            .payment-method-card img {
+                max-width: 50px;
+                margin-bottom: 0;
+            }
+            .payment-method-card .method-name {
+                flex: 1;
+                text-align: left;
+            }
+            .payment-method-card .check-mark {
+                margin-top: 0;
+            }
+            .withdraw-method-grid {
+                flex-direction: column;
+            }
+            .withdraw-method-card {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 10px 14px;
+            }
+            .withdraw-method-card img {
+                max-width: 50px;
+                margin-bottom: 0;
+            }
+            .withdraw-method-card .method-name {
+                flex: 1;
+                text-align: left;
+            }
+            .withdraw-method-card .check-mark {
+                margin-top: 0;
+            }
+            .withdraw-method-card.recharge-card img {
+                max-width: 50px;
+            }
+            .operator-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .operator-card img {
+                max-width: 40px;
+            }
+            .btn-send-money img {
+                width: 28px;
+                height: 28px;
+            }
+            .action-grid .btn-send-action img {
+                width: 20px;
+                height: 20px;
+            }
+            .card {
+                padding: 18px 14px;
+                border-radius: 24px;
+            }
+            .input-group input,
+            .input-group select {
+                padding: 12px 14px;
+                font-size: 15px;
+            }
+            .btn {
+                padding: 14px;
+                font-size: 16px;
+            }
+            .profile-pic {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            .user-info strong {
+                font-size: 15px;
+            }
+            .tab-btn {
+                font-size: 12px;
+                padding: 10px 0;
+            }
+            .tab-btn i {
+                font-size: 13px;
+            }
+            .status-msg {
+                font-size: 13px;
+                padding: 12px 16px;
+            }
+            .admin-number-box .number {
+                font-size: 16px;
+            }
+            .banner-slider {
+                max-height: 150px;
+            }
+            .banner-slider .slides .slide-item {
+                height: 150px;
+            }
+            .chat-list-item {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .chat-list-item .chat-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            .user-profile-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .settings-panel .settings-item {
+                padding: 12px 14px;
+            }
+            .notification {
+                padding: 14px 18px;
+                font-size: 13px;
+            }
+        }
+        @media (max-width: 360px) {
+            .action-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .action-grid .btn {
+                font-size: 11px;
+                padding: 10px 6px;
+                min-height: 42px;
+            }
+            .balance-box .amount {
+                font-size: 24px;
+            }
+            .balance-box {
+                padding: 16px 18px;
+            }
+            .brand h1 {
+                font-size: 18px;
+            }
+            .amount-select-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NOTIFICATION ===== -->
+    <div class="notification" id="notification">
+        <div class="notif-icon"><i class="fas fa-info-circle"></i></div>
+        <div class="notif-text" id="notifText">মেসেজ</div>
+        <button class="notif-close" onclick="closeNotification()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- ===== MAIN APP ===== -->
+    <div class="app-container" id="appContainer">
+        <!-- Brand -->
+        <div class="brand">
+            <i class="fas fa-wallet"></i>
+            <h1>সেভিং টাকা</h1>
+            <small><i class="fas fa-circle"></i> লাইভ</small>
+        </div>
+
+        <!-- BANNER SLIDER -->
+        <div class="banner-slider" id="bannerSlider">
+            <div class="slides" id="bannerSlides"></div>
+            <button class="slide-btn prev" id="bannerPrev"><i class="fas fa-chevron-left"></i></button>
+            <button class="slide-btn next" id="bannerNext"><i class="fas fa-chevron-right"></i></button>
+            <div class="dots" id="bannerDots"></div>
+        </div>
+
+        <!-- Firebase Config -->
+        <script>
+            const firebaseConfig = {
+                apiKey: "AIzaSyBQyzLv1z2YQzcMpK1c6KwTtIWvhs24Kng",
+                authDomain: "uptime-club--best-friend.firebaseapp.com",
+                databaseURL: "https://uptime-club--best-friend-default-rtdb.firebaseio.com",
+                projectId: "uptime-club--best-friend",
+                storageBucket: "uptime-club--best-friend.appspot.com",
+                messagingSenderId: "816314379916",
+                appId: "1:816314379916:android:c92805f1b6d2dc0709d5a9"
+            };
+            firebase.initializeApp(firebaseConfig);
+            const db = firebase.database();
+        </script>
+
+        <!-- Auth Section -->
+        <div id="authSection">
+            <div class="tab-bar" id="authTabBar">
+                <button class="tab-btn active" data-tab="loginTab"><i class="fas fa-sign-in-alt"></i> লগইন</button>
+                <button class="tab-btn" data-tab="signupTab"><i class="fas fa-user-plus"></i> সাইনআপ</button>
+            </div>
+
+            <!-- Login -->
+            <div class="tab-panel active-panel" id="loginTab">
+                <div class="card">
+                    <div class="input-group">
+                        <label><i class="fas fa-phone-alt"></i> মোবাইল নাম্বার *</label>
+                        <input type="tel" id="loginPhone" placeholder="017XXXXXXXX" inputmode="numeric" pattern="[0-9]*" />
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-lock"></i> পাসওয়ার্ড *</label>
+                        <input type="password" id="loginPassword" placeholder="পাসওয়ার্ড" />
+                    </div>
+                    <button class="btn btn-primary" id="loginBtn"><i class="fas fa-arrow-right-to-bracket"></i> লগইন</button>
+                    <p class="small-text" style="text-align:center;margin-top:10px;color:#7aa0be;">
+                        নতুন? <span class="toggle-link" id="goToSignup">সাইনআপ করুন</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Signup -->
+            <div class="tab-panel" id="signupTab">
+                <div class="card">
+                    <div class="input-group">
+                        <label><i class="fas fa-user"></i> আপনার নাম *</label>
+                        <input type="text" id="signupName" placeholder="আব্দুর রহিম" />
+                        <span class="error-text hidden" id="signupNameError"></span>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-phone-alt"></i> মোবাইল নাম্বার *</label>
+                        <input type="tel" id="signupPhone" placeholder="017XXXXXXXX" inputmode="numeric" pattern="[0-9]*" />
+                        <span class="error-text hidden" id="signupPhoneError"></span>
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-envelope"></i> ইমেইল (অপশনাল)</label>
+                        <input type="email" id="signupEmail" placeholder="example@mail.com" />
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-map-pin"></i> ঠিকানা (অপশনাল)</label>
+                        <input type="text" id="signupAddress" placeholder="ঢাকা, বাংলাদেশ" />
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-lock"></i> পাসওয়ার্ড *</label>
+                        <input type="password" id="signupPassword" placeholder="মিনিমাম ৬ অক্ষর" />
+                    </div>
+                    <button class="btn btn-primary" id="signupBtn"><i class="fas fa-user-check"></i> সাইনআপ</button>
+                    <p class="small-text" style="text-align:center;margin-top:10px;color:#7aa0be;">
+                        ইতিমধ্যে অ্যাকাউন্ট আছে? <span class="toggle-link" id="goToLogin">লগইন</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboardSection" class="hidden">
+            <!-- Profile Header - Clickable for Settings -->
+            <div class="flex-row" style="margin-bottom:16px;cursor:pointer;" id="profileHeader">
+                <div class="profile-pic" id="profilePic"><i class="fas fa-user-circle"></i></div>
+                <div class="user-info">
+                    <strong id="displayName">ব্যবহারকারী</strong>
+                    <span id="adminBadge" class="admin-badge hidden">এডমিন</span>
+                    <span class="phone" id="displayPhone">+880</span>
+                    <span class="last-login" id="lastLoginTime">শেষ লগইন: --</span>
+                </div>
+                <button class="btn btn-logout" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+
+            <div class="balance-box">
+                <span><i class="fas fa-coins"></i> আপনার ব্যালেন্স</span>
+                <span class="amount" id="userBalance">০.০০</span>
+            </div>
+
+            <div class="action-grid">
+                <button class="btn btn-send-action" id="showSendMoney">
+                    <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897435/QZGTkeGcoPfaWZYQ.jpg" alt="Send Money" onerror="this.style.display='none'" />
+                    সেন্ড মানি
+                </button>
+                <button class="btn" id="showAddMoney"><i class="fas fa-plus-circle"></i> জমা</button>
+                <button class="btn btn-withdraw" id="showWithdraw"><i class="fas fa-hand-holding-usd"></i> উত্তোলন</button>
+                <button class="btn" id="showMyTransactions"><i class="fas fa-history"></i> লেনদেন</button>
+            </div>
+
+            <!-- Chat & Users Button -->
+            <div style="display:flex;gap:10px;margin-top:12px;">
+                <button class="btn btn-chat" id="showChatList" style="flex:1;">
+                    <i class="fas fa-comment-dots"></i> চ্যাট করুন
+                </button>
+                <button class="btn btn-profile" id="showUserList" style="flex:1;">
+                    <i class="fas fa-users"></i> ইউজার লিস্ট
+                </button>
+            </div>
+
+            <!-- Admin Panel Button -->
+            <div id="adminPanelButton" class="hidden" style="margin-top:14px;">
+                <button class="btn btn-admin-panel" id="openAdminPanel">
+                    <i class="fas fa-user-shield"></i> এডমিন প্যানেল খুলুন
+                </button>
+            </div>
+
+            <div id="transactionPanel" class="card" style="margin-top:18px;">
+                <!-- Send Money -->
+                <div id="sendMoneyPanel">
+                    <div class="input-group">
+                        <label><i class="fas fa-user-friends"></i> প্রাপকের নাম্বার</label>
+                        <input type="tel" id="receiverPhone" placeholder="017XXXXXXXX" inputmode="numeric" pattern="[0-9]*" />
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-taka-sign"></i> টাকার পরিমাণ</label>
+                        <input type="number" id="sendAmount" placeholder="০" inputmode="numeric" pattern="[0-9]*" />
+                    </div>
+                    <button class="btn btn-send-money" id="sendMoneyBtn">
+                        <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897435/QZGTkeGcoPfaWZYQ.jpg" alt="Send Money" onerror="this.style.display='none'" />
+                        সেন্ড মানি
+                    </button>
+                </div>
+
+                <!-- Add Money -->
+                <div id="addMoneyPanel" class="hidden">
+                    <div class="input-group">
+                        <label><i class="fas fa-credit-card"></i> পেমেন্ট মাধ্যম নির্বাচন করুন *</label>
+                        <div class="payment-method-grid">
+                            <div class="payment-method-card selected" data-method="bikash" onclick="selectPayment('bikash')">
+                                <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897435/tPMetScALiPceqCr.jpg" alt="বিকাশ" onerror="this.style.display='none'" />
+                                <div>
+                                    <span class="method-name"><i class="fas fa-mobile-alt"></i> বিকাশ</span>
+                                    <span class="method-label">বিকাশে পেমেন্ট করুন</span>
+                                </div>
+                                <span class="check-mark"><i class="fas fa-check-circle"></i></span>
+                            </div>
+                            <div class="payment-method-card" data-method="nagad" onclick="selectPayment('nagad')">
+                                <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897435/aompsRajzAjBALie.jpg" alt="নগদ" onerror="this.style.display='none'" />
+                                <div>
+                                    <span class="method-name"><i class="fas fa-mobile-alt"></i> নগদ</span>
+                                    <span class="method-label">নগদে পেমেন্ট করুন</span>
+                                </div>
+                                <span class="check-mark"><i class="fas fa-check-circle"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="deposit-instruction">
+                        <i class="fas fa-credit-card" style="color:#f5c842;"></i>
+                        <strong>এডমিনের নাম্বার:</strong><br/>
+                        <span style="color:#e67e22;">বিকাশ:</span>
+                        <span id="userBikashNumber" style="color:#f5e56b;font-weight:700;cursor:pointer;" onclick="copyUserNumber('bikash')">
+                            <i class="fas fa-copy"></i> <span id="userBikashText">লোড হচ্ছে...</span>
+                        </span>
+                        <span id="userCopyFeedbackBikash" class="copy-msg hidden" style="display:inline;margin-left:8px;">✅ কপি!</span>
+                        <br/>
+                        <span style="color:#3498db;">নগদ:</span>
+                        <span id="userNagadNumber" style="color:#f5e56b;font-weight:700;cursor:pointer;" onclick="copyUserNumber('nagad')">
+                            <i class="fas fa-copy"></i> <span id="userNagadText">লোড হচ্ছে...</span>
+                        </span>
+                        <span id="userCopyFeedbackNagad" class="copy-msg hidden" style="display:inline;margin-left:8px;">✅ কপি!</span>
+                        <br/><br/>
+                        <i class="fas fa-clock" style="color:#f39c12;"></i>
+                        <span class="highlight">💰 জমা দেওয়ার সর্বোচ্চ ১৬ ঘন্টা মধ্যে পেমেন্ট না পেলে ডাইরেক্ট কল এডমিন</span>
+                    </div>
+
+                    <!-- Amount Selection Buttons -->
+                    <div class="input-group">
+                        <label><i class="fas fa-taka-sign"></i> জমার পরিমাণ নির্বাচন করুন *</label>
+                        <div class="amount-select-grid" id="amountSelectGrid">
+                            <div class="amount-select-btn" data-amount="10" onclick="selectAmount(10)">10৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="20" onclick="selectAmount(20)">20৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="30" onclick="selectAmount(30)">30৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="40" onclick="selectAmount(40)">40৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="50" onclick="selectAmount(50)">50৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="60" onclick="selectAmount(60)">60৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="80" onclick="selectAmount(80)">80৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="100" onclick="selectAmount(100)">100৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="200" onclick="selectAmount(200)">200৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="400" onclick="selectAmount(400)">400৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="500" onclick="selectAmount(500)">500৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="600" onclick="selectAmount(600)">600৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="800" onclick="selectAmount(800)">800৳ <span class="check-mark">✅</span></div>
+                            <div class="amount-select-btn" data-amount="1000" onclick="selectAmount(1000)">1000৳ <span class="check-mark">✅</span></div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fas fa-hashtag"></i> TrxID (প্রয়োজন)</label>
+                        <input type="text" id="trxIdInput" placeholder="TrxID নাম্বার দিন" />
+                        <small style="color:#e74c3c;display:block;margin-top:4px;">TrxID অবশ্যই পূরণ করতে হবে!</small>
+                    </div>
+                    <button class="btn btn-success" id="addMoneyBtn"><i class="fas fa-clock"></i> জমার অনুরোধ পাঠান</button>
+                    <p class="small-text" style="text-align:center;color:#f39c12;margin-top:8px;">
+                        <i class="fas fa-info-circle"></i> অনুরোধটি অ্যাডমিন কনফার্ম করার পর টাকা জমা হবে
+                    </p>
+                </div>
+
+                <!-- Withdraw -->
+                <div id="withdrawPanel" class="hidden">
+                    <div class="input-group">
+                        <label><i class="fas fa-hand-holding-usd"></i> উত্তোলন মাধ্যম নির্বাচন করুন *</label>
+                        <div class="withdraw-method-grid">
+                            <div class="withdraw-method-card selected" data-method="bikash" onclick="selectWithdrawMethod('bikash')">
+                                <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897435/tPMetScALiPceqCr.jpg" alt="বিকাশ" onerror="this.style.display='none'" />
+                                <div>
+                                    <span class="method-name"><i class="fas fa-mobile-alt" style="color:#e67e22;"></i> বিকাশ</span>
+                                    <span class="method-label">বিকাশে টাকা পাঠান</span>
+                                </div>
+                                <span class="check-mark"><i class="fas fa-check-circle"></i></span>
+                            </div>
+                            <div class="withdraw-method-card" data-method="nagad" onclick="selectWithdrawMethod('nagad')">
+                                <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897435/aompsRajzAjBALie.jpg" alt="নগদ" onerror="this.style.display='none'" />
+                                <div>
+                                    <span class="method-name"><i class="fas fa-mobile-alt" style="color:#3498db;"></i> নগদ</span>
+                                    <span class="method-label">নগদে টাকা পাঠান</span>
+                                </div>
+                                <span class="check-mark"><i class="fas fa-check-circle"></i></span>
+                            </div>
+                            <div class="withdraw-method-card recharge-card" data-method="recharge" onclick="selectWithdrawMethod('recharge')">
+                                <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897243/BjHtXHAQTdwkyrxL.jpg" alt="রিচার্জ" onerror="this.style.display='none'" />
+                                <div>
+                                    <span class="method-name" style="color:#2ecc71;">রিচার্জ</span>
+                                    <span class="method-label">মোবাইল রিচার্জ</span>
+                                </div>
+                                <span class="check-mark"><i class="fas fa-check-circle"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="operatorSection" class="hidden">
+                        <div class="input-group">
+                            <label><i class="fas fa-sim-card"></i> অপারেটর নির্বাচন করুন *</label>
+                            <div class="operator-grid">
+                                <div class="operator-card selected" data-operator="gp" onclick="selectOperator('gp')">
+                                    <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897243/NLlrcjMYxjvfqBLh.jpg" alt="গ্রামীণ" onerror="this.style.display='none'" />
+                                    <span class="operator-name">গ্রামীণ</span>
+                                    <span class="check-mark"><i class="fas fa-check-circle"></i></span>
+                                </div>
+                                <div class="operator-card" data-operator="robi" onclick="selectOperator('robi')">
+                                    <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897243/MPyKIzIXCIoVNpxL.jpg" alt="রবি" onerror="this.style.display='none'" />
+                                    <span class="operator-name">রবি</span>
+                                    <span class="check-mark"><i class="fas fa-check-circle"></i></span>
+                                </div>
+                                <div class="operator-card" data-operator="bangla" onclick="selectOperator('bangla')">
+                                    <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897243/YKlnnRoksiUqtbDc.jpg" alt="বাংলালিংক" onerror="this.style.display='none'" />
+                                    <span class="operator-name">বাংলালিংক</span>
+                                    <span class="check-mark"><i class="fas fa-check-circle"></i></span>
+                                </div>
+                                <div class="operator-card" data-operator="teletalk" onclick="selectOperator('teletalk')">
+                                    <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310419663031897272/OsEIqymrEluDESNG.jpg" alt="টেলিটক" onerror="this.style.display='none'" />
+                                    <span class="operator-name">টেলিটক</span>
+                                    <span class="check-mark"><i class="fas fa-check-circle"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label><i class="fas fa-user-friends"></i> <span id="withdrawTargetLabel">যে নাম্বারে টাকা পাঠাবেন</span></label>
+                        <input type="tel" id="withdrawPhone" placeholder="017XXXXXXXX" inputmode="numeric" pattern="[0-9]*" />
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-taka-sign"></i> উত্তোলনের পরিমাণ</label>
+                        <input type="number" id="withdrawAmount" placeholder="০" inputmode="numeric" pattern="[0-9]*" />
+                    </div>
+                    <button class="btn btn-withdraw" id="withdrawBtn"><i class="fas fa-clock"></i> উত্তোলনের অনুরোধ পাঠান</button>
+                    <p class="small-text" style="text-align:center;color:#f39c12;margin-top:8px;">
+                        <i class="fas fa-info-circle"></i> অ্যাডমিন অনুমোদন দিলে আপনার একাউন্ট থেকে টাকা কেটে নেওয়া হবে
+                    </p>
+                </div>
+
+                <!-- Transactions -->
+                <div id="transactionsPanel" class="hidden">
+                    <h4 class="section-title"><i class="fas fa-list"></i> আমার লেনদেন</h4>
+                    <div id="transactionsList"></div>
+                </div>
+
+                <!-- Chat Panel -->
+                <div id="chatPanel" class="hidden">
+                    <h4 class="section-title"><i class="fas fa-comment-dots"></i> চ্যাট</h4>
+                    <div id="chatListContainer" class="chat-list-container"></div>
+                    <div id="chatConversationContainer" class="hidden">
+                        <button class="chat-back-btn" id="chatBackBtn"><i class="fas fa-arrow-left"></i> চ্যাট লিস্টে ফিরুন</button>
+                        <div id="chatUserProfile" class="user-profile-card hidden">
+                            <div class="profile-avatar"><i class="fas fa-user"></i></div>
+                            <div class="profile-details">
+                                <div class="name" id="chatUserName">ইউজার</div>
+                                <div class="phone" id="chatUserPhone">+880</div>
+                                <div class="balance" id="chatUserBalance">০.০০ টাকা</div>
+                                <span class="status online" id="chatUserStatus">অনলাইন</span>
+                            </div>
+                        </div>
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chatMessages"></div>
+                            <div class="chat-input-row">
+                                <input type="text" id="chatInput" placeholder="মেসেজ লিখুন..." />
+                                <button class="btn btn-primary" id="chatSendBtn" style="width:auto;padding:12px 20px;font-size:15px;">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end;">
+                            <button class="btn btn-danger btn-sm" id="chatDeleteBtn" style="padding:6px 16px;font-size:13px;width:auto;">
+                                <i class="fas fa-trash"></i> চ্যাট ডিলিট করুন
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User List Panel -->
+                <div id="userListPanel" class="hidden">
+                    <h4 class="section-title"><i class="fas fa-users"></i> সকল ইউজার</h4>
+                    <div id="userListContainer" class="chat-list-container"></div>
+                </div>
+
+                <!-- Settings Panel -->
+                <div id="settingsPanel" class="settings-panel">
+                    <h4 class="section-title"><i class="fas fa-cog"></i> সেটিংস</h4>
+
+                    <div class="settings-item" onclick="openEditProfile('name')">
+                        <div class="icon"><i class="fas fa-user"></i></div>
+                        <div class="info">
+                            <div class="title">নাম পরিবর্তন</div>
+                            <div class="desc">আপনার নাম পরিবর্তন করুন</div>
+                        </div>
+                        <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+                    </div>
+
+                    <div class="settings-item" onclick="openEditProfile('phone')">
+                        <div class="icon"><i class="fas fa-phone"></i></div>
+                        <div class="info">
+                            <div class="title">মোবাইল নাম্বার পরিবর্তন</div>
+                            <div class="desc">আপনার মোবাইল নাম্বার পরিবর্তন করুন</div>
+                        </div>
+                        <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+                    </div>
+
+                    <div class="settings-item" onclick="openEditProfile('password')">
+                        <div class="icon"><i class="fas fa-lock"></i></div>
+                        <div class="info">
+                            <div class="title">পাসওয়ার্ড পরিবর্তন</div>
+                            <div class="desc">আপনার পাসওয়ার্ড পরিবর্তন করুন</div>
+                        </div>
+                        <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+                    </div>
+
+                    <div class="settings-item" onclick="openEditProfile('email')">
+                        <div class="icon"><i class="fas fa-envelope"></i></div>
+                        <div class="info">
+                            <div class="title">ইমেইল পরিবর্তন</div>
+                            <div class="desc">আপনার ইমেইল ঠিকানা পরিবর্তন করুন</div>
+                        </div>
+                        <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+                    </div>
+
+                    <div class="settings-item" onclick="openEditProfile('address')">
+                        <div class="icon"><i class="fas fa-map-pin"></i></div>
+                        <div class="info">
+                            <div class="title">ঠিকানা পরিবর্তন</div>
+                            <div class="desc">আপনার ঠিকানা পরিবর্তন করুন</div>
+                        </div>
+                        <div class="arrow"><i class="fas fa-chevron-right"></i></div>
+                    </div>
+
+                    <button class="btn btn-danger" id="settingsLogoutBtn" style="margin-top:10px;">
+                        <i class="fas fa-sign-out-alt"></i> লগআউট
+                    </button>
+
+                    <button class="btn btn-primary" id="settingsBackBtn" style="margin-top:6px;">
+                        <i class="fas fa-arrow-left"></i> পিছনে যান
+                    </button>
+                </div>
+
+                <!-- Edit Profile Forms -->
+                <div id="editProfilePanel" class="hidden">
+                    <h4 class="section-title"><i class="fas fa-edit"></i> <span id="editProfileTitle">প্রোফাইল সম্পাদনা</span></h4>
+                    <div id="editProfileForm">
+                        <div class="input-group">
+                            <label id="editProfileLabel"><i class="fas fa-user"></i> নতুন নাম</label>
+                            <input type="text" id="editProfileInput" placeholder="নতুন মান দিন" />
+                            <span class="error-text hidden" id="editProfileError"></span>
+                            <span class="success-text hidden" id="editProfileSuccess"></span>
+                        </div>
+                        <div id="editProfileWarning" class="status-msg warning hidden" style="margin-bottom:12px;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span id="editProfileWarningText">আপনি আজকে ইতিমধ্যে পরিবর্তন করেছেন। ৭ দিন পর আবার পরিবর্তন করতে পারবেন।</span>
+                        </div>
+                        <button class="btn btn-success" id="editProfileSaveBtn"><i class="fas fa-save"></i> সংরক্ষণ করুন</button>
+                        <button class="btn btn-primary" id="editProfileCancelBtn"><i class="fas fa-times"></i> বাতিল করুন</button>
+                    </div>
+                </div>
+
+                <div id="transactionStatus" class="status-msg" style="margin-top:14px;">
+                    <i class="fas fa-info-circle"></i> এখানে স্ট্যাটাস দেখাবে
+                </div>
+            </div>
+        </div>
+
+        <input type="hidden" id="currentUserId" value="" />
+        <input type="hidden" id="isAdmin" value="false" />
+        <input type="hidden" id="selectedPaymentMethod" value="bikash" />
+        <input type="hidden" id="selectedWithdrawMethod" value="bikash" />
+        <input type="hidden" id="selectedOperator" value="gp" />
+        <input type="hidden" id="currentChatTarget" value="" />
+        <input type="hidden" id="selectedAmount" value="0" />
+        <input type="hidden" id="editProfileType" value="" />
+        <input type="hidden" id="lastProfileUpdate" value="0" />
+    </div>
+
+    <!-- ===== ADMIN PAGE ===== -->
+    <div class="admin-page" id="adminPage">
+        <div class="app-container" style="max-width:480px;width:100%;">
+            <div class="brand">
+                <i class="fas fa-user-shield" style="color:#9b59b6;"></i>
+                <h1 style="font-size:20px;">এডমিন প্যানেল</h1>
+                <small><i class="fas fa-circle"></i> লাইভ</small>
+            </div>
+
+            <button class="back-btn" id="backToUserPanel">
+                <i class="fas fa-arrow-left"></i> ইউজার প্যানেলে ফিরুন
+            </button>
+
+            <div style="margin-bottom:14px;color:#c8dcee;">
+                <strong id="adminNameDisplay" style="font-size:18px;">এডমিন</strong>
+                <div style="font-size:13px;color:#7aa0be;" id="adminPhoneDisplay">+880</div>
+            </div>
+
+            <!-- Banner Management -->
+            <div class="card">
+                <h5 class="section-title"><i class="fas fa-image"></i> ব্যানার ব্যবস্থাপনা</h5>
+                <div class="input-group" style="margin-bottom:10px;">
+                    <label><i class="fas fa-link"></i> ব্যানার ইমেজ লিংক</label>
+                    <input type="text" id="adminBannerInput" placeholder="https://example.com/banner.jpg" />
+                </div>
+                <div class="input-group" style="margin-bottom:10px;">
+                    <label><i class="fas fa-heading"></i> ব্যানার শিরোনাম (অপশনাল)</label>
+                    <input type="text" id="adminBannerTitle" placeholder="ব্যানারের শিরোনাম" />
+                </div>
+                <div class="input-group" style="margin-bottom:10px;">
+                    <label><i class="fas fa-align-left"></i> ব্যানার বিবরণ (অপশনাল)</label>
+                    <input type="text" id="adminBannerDesc" placeholder="ব্যানারের বিবরণ" />
+                </div>
+                <button class="btn btn-success" id="adminAddBannerBtn" style="padding:12px;font-size:15px;">
+                    <i class="fas fa-plus"></i> ব্যানার যোগ করুন
+                </button>
+                <div id="adminBannerList" style="margin-top:14px;"></div>
+            </div>
+
+            <!-- Admin Numbers -->
+            <div class="card">
+                <h5 class="section-title"><i class="fas fa-phone"></i> এডমিনের নাম্বার</h5>
+                <div class="admin-number-box">
+                    <div class="number-row">
+                        <span class="number-label"><i class="fas fa-mobile-alt" style="color:#e67e22;"></i> বিকাশ:</span>
+                        <div class="number" onclick="copyAdminNumber('bikash')">
+                            <i class="fas fa-copy"></i>
+                            <span id="adminBikashNumber">০১৭XXXXXXXX</span>
+                            <span id="adminCopyFeedbackBikash" class="copy-msg hidden">✅ কপি!</span>
+                        </div>
+                        <button class="btn btn-edit btn-sm" onclick="editAdminNumber('bikash')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                    <div class="number-row">
+                        <span class="number-label"><i class="fas fa-mobile-alt" style="color:#3498db;"></i> নগদ:</span>
+                        <div class="number" onclick="copyAdminNumber('nagad')">
+                            <i class="fas fa-copy"></i>
+                            <span id="adminNagadNumber">০১৭XXXXXXXX</span>
+                            <span id="adminCopyFeedbackNagad" class="copy-msg hidden">✅ কপি!</span>
+                        </div>
+                        <button class="btn btn-edit btn-sm" onclick="editAdminNumber('nagad')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="adminEditBikashForm" class="edit-number-form">
+                    <input type="tel" id="adminEditBikashInput" placeholder="০১৭XXXXXXXX" inputmode="numeric" pattern="[0-9]*" />
+                    <button class="btn btn-success btn-sm" onclick="saveAdminNumber('bikash')">
+                        <i class="fas fa-save"></i> সংরক্ষণ
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="closeAdminEdit('bikash')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="adminEditNagadForm" class="edit-number-form">
+                    <input type="tel" id="adminEditNagadInput" placeholder="০১৭XXXXXXXX" inputmode="numeric" pattern="[0-9]*" />
+                    <button class="btn btn-success btn-sm" onclick="saveAdminNumber('nagad')">
+                        <i class="fas fa-save"></i> সংরক্ষণ
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="closeAdminEdit('nagad')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- User List -->
+            <div class="card">
+                <h5 class="section-title"><i class="fas fa-users"></i> সকল ইউজার</h5>
+                <div id="adminUserList"></div>
+            </div>
+
+            <div class="card">
+                <h5 class="section-title">
+                    <i class="fas fa-arrow-down" style="color:#2ecc71;"></i> পেন্ডিং জমার অনুরোধ
+                    <span id="adminPendingDepositCount" class="pending-count">০</span>
+                </h5>
+                <div id="adminPendingDepositsList"></div>
+                <p class="small-text" id="adminNoPendingDepositMsg" style="color:#5a7a96;text-align:center;">কোনো পেন্ডিং জমার অনুরোধ নেই</p>
+            </div>
+
+            <div class="card">
+                <h5 class="section-title">
+                    <i class="fas fa-arrow-up" style="color:#e67e22;"></i> পেন্ডিং উত্তোলনের অনুরোধ
+                    <span id="adminPendingWithdrawCount" class="pending-count">০</span>
+                </h5>
+                <div id="adminPendingWithdrawalsList"></div>
+                <p class="small-text" id="adminNoPendingWithdrawMsg" style="color:#5a7a96;text-align:center;">কোনো পেন্ডিং উত্তোলনের অনুরোধ নেই</p>
+            </div>
+
+            <button class="btn btn-danger" id="adminLogoutBtn" style="margin-top:14px;">
+                <i class="fas fa-sign-out-alt"></i> লগআউট
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ===== SOUND FUNCTION =====
+        function playSound() {
+            try {
+                // Using Web Audio API for a simple notification sound
+                const audioContext = new(window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                // Fallback: Create a beep using AudioContext if available
+                try {
+                    const audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                    const bufferSize = audioCtx.sampleRate * 0.3;
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.sin(2 * Math.PI * 440 * i / audioCtx.sampleRate) * 0.3;
+                    }
+                    const source = audioCtx.createBufferSource();
+                    source.buffer = buffer;
+                    source.connect(audioCtx.destination);
+                    source.start();
+                } catch (e2) {
+                    // Silently fail if audio is not supported
+                }
+            }
+        }
+
+        (function() {
+            // ===== DOM REFS =====
+            const authSection = document.getElementById('authSection');
+            const dashboardSection = document.getElementById('dashboardSection');
+            const adminPage = document.getElementById('adminPage');
+            const adminPanelButton = document.getElementById('adminPanelButton');
+            const backToUserBtn = document.getElementById('backToUserPanel');
+            const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+
+            const loginTab = document.getElementById('loginTab');
+            const signupTab = document.getElementById('signupTab');
+            const goToSignup = document.getElementById('goToSignup');
+            const goToLogin = document.getElementById('goToLogin');
+            const loginBtn = document.getElementById('loginBtn');
+            const signupBtn = document.getElementById('signupBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const settingsLogoutBtn = document.getElementById('settingsLogoutBtn');
+            const displayName = document.getElementById('displayName');
+            const displayPhone = document.getElementById('displayPhone');
+            const userBalance = document.getElementById('userBalance');
+            const currentUserId = document.getElementById('currentUserId');
+            const isAdminInput = document.getElementById('isAdmin');
+            const adminBadge = document.getElementById('adminBadge');
+            const lastLoginTime = document.getElementById('lastLoginTime');
+
+            const adminNameDisplay = document.getElementById('adminNameDisplay');
+            const adminPhoneDisplay = document.getElementById('adminPhoneDisplay');
+
+            const adminBikashNumber = document.getElementById('adminBikashNumber');
+            const adminNagadNumber = document.getElementById('adminNagadNumber');
+            const userBikashText = document.getElementById('userBikashText');
+            const userNagadText = document.getElementById('userNagadText');
+
+            const sendPanel = document.getElementById('sendMoneyPanel');
+            const addPanel = document.getElementById('addMoneyPanel');
+            const withdrawPanel = document.getElementById('withdrawPanel');
+            const transactionsPanel = document.getElementById('transactionsPanel');
+            const chatPanel = document.getElementById('chatPanel');
+            const userListPanel = document.getElementById('userListPanel');
+            const settingsPanel = document.getElementById('settingsPanel');
+            const editProfilePanel = document.getElementById('editProfilePanel');
+            const showSend = document.getElementById('showSendMoney');
+            const showAdd = document.getElementById('showAddMoney');
+            const showWithdraw = document.getElementById('showWithdraw');
+            const showTransactions = document.getElementById('showMyTransactions');
+            const showChatList = document.getElementById('showChatList');
+            const showUserList = document.getElementById('showUserList');
+            const statusDiv = document.getElementById('transactionStatus');
+            const profileHeader = document.getElementById('profileHeader');
+
+            const loginPhone = document.getElementById('loginPhone');
+            const loginPassword = document.getElementById('loginPassword');
+            const signupName = document.getElementById('signupName');
+            const signupPhone = document.getElementById('signupPhone');
+            const signupEmail = document.getElementById('signupEmail');
+            const signupAddress = document.getElementById('signupAddress');
+            const signupPassword = document.getElementById('signupPassword');
+            const signupNameError = document.getElementById('signupNameError');
+            const signupPhoneError = document.getElementById('signupPhoneError');
+
+            const receiverPhone = document.getElementById('receiverPhone');
+            const sendAmount = document.getElementById('sendAmount');
+            const addAmount = document.getElementById('addAmount');
+            const trxIdInput = document.getElementById('trxIdInput');
+            const withdrawPhone = document.getElementById('withdrawPhone');
+            const withdrawAmount = document.getElementById('withdrawAmount');
+            const selectedAmount = document.getElementById('selectedAmount');
+
+            const adminPendingDepositsList = document.getElementById('adminPendingDepositsList');
+            const adminPendingWithdrawalsList = document.getElementById('adminPendingWithdrawalsList');
+            const adminPendingDepositCount = document.getElementById('adminPendingDepositCount');
+            const adminPendingWithdrawCount = document.getElementById('adminPendingWithdrawCount');
+            const adminNoPendingDepositMsg = document.getElementById('adminNoPendingDepositMsg');
+            const adminNoPendingWithdrawMsg = document.getElementById('adminNoPendingWithdrawMsg');
+
+            const selectedPaymentMethod = document.getElementById('selectedPaymentMethod');
+            const selectedMethodLabel = document.getElementById('selectedMethodLabel');
+            const selectedWithdrawMethod = document.getElementById('selectedWithdrawMethod');
+            const selectedOperator = document.getElementById('selectedOperator');
+            const operatorSection = document.getElementById('operatorSection');
+            const withdrawTargetLabel = document.getElementById('withdrawTargetLabel');
+
+            const chatListContainer = document.getElementById('chatListContainer');
+            const chatConversationContainer = document.getElementById('chatConversationContainer');
+            const chatMessages = document.getElementById('chatMessages');
+            const chatInput = document.getElementById('chatInput');
+            const chatSendBtn = document.getElementById('chatSendBtn');
+            const chatBackBtn = document.getElementById('chatBackBtn');
+            const chatDeleteBtn = document.getElementById('chatDeleteBtn');
+            const currentChatTarget = document.getElementById('currentChatTarget');
+            const chatUserProfile = document.getElementById('chatUserProfile');
+            const chatUserName = document.getElementById('chatUserName');
+            const chatUserPhone = document.getElementById('chatUserPhone');
+            const chatUserBalance = document.getElementById('chatUserBalance');
+            const chatUserStatus = document.getElementById('chatUserStatus');
+            const userListContainer = document.getElementById('userListContainer');
+
+            // Edit Profile
+            const editProfileType = document.getElementById('editProfileType');
+            const editProfileTitle = document.getElementById('editProfileTitle');
+            const editProfileLabel = document.getElementById('editProfileLabel');
+            const editProfileInput = document.getElementById('editProfileInput');
+            const editProfileError = document.getElementById('editProfileError');
+            const editProfileSuccess = document.getElementById('editProfileSuccess');
+            const editProfileWarning = document.getElementById('editProfileWarning');
+            const editProfileWarningText = document.getElementById('editProfileWarningText');
+            const editProfileSaveBtn = document.getElementById('editProfileSaveBtn');
+            const editProfileCancelBtn = document.getElementById('editProfileCancelBtn');
+            const lastProfileUpdate = document.getElementById('lastProfileUpdate');
+
+            // Notification
+            const notification = document.getElementById('notification');
+            const notifText = document.getElementById('notifText');
+
+            // ===== BANNER SLIDER =====
+            const bannerSlides = document.getElementById('bannerSlides');
+            const bannerDots = document.getElementById('bannerDots');
+            const bannerPrev = document.getElementById('bannerPrev');
+            const bannerNext = document.getElementById('bannerNext');
+            let bannerIndex = 0;
+            let bannerData = [];
+            let autoSlideInterval = null;
+
+            function renderBannerSlider() {
+                bannerSlides.innerHTML = '';
+                bannerDots.innerHTML = '';
+                if (bannerData.length === 0) {
+                    bannerSlides.innerHTML = `
+                                <div class="slide-item" style="background:linear-gradient(135deg,#0b1a2e,#1a3347);">
+                                    <div style="text-align:center;color:#5a7a96;font-size:14px;padding:20px;">
+                                        <i class="fas fa-image" style="font-size:30px;display:block;margin-bottom:8px;"></i>
+                                        কোন ব্যানার নেই
+                                    </div>
+                                </div>
+                            `;
+                    bannerPrev.classList.add('hidden');
+                    bannerNext.classList.add('hidden');
+                    return;
+                }
+                bannerPrev.classList.remove('hidden');
+                bannerNext.classList.remove('hidden');
+                bannerData.forEach((item, i) => {
+                    const div = document.createElement('div');
+                    div.className = 'slide-item';
+                    const img = document.createElement('img');
+                    img.src = item.url || item;
+                    img.alt = item.title || `Banner ${i+1}`;
+                    img.onerror = function() { this.style.display = 'none'; };
+                    div.appendChild(img);
+                    if (item.title || item.desc) {
+                        const overlay = document.createElement('div');
+                        overlay.className = 'slide-overlay';
+                        if (item.title) {
+                            const h3 = document.createElement('h3');
+                            h3.textContent = item.title;
+                            overlay.appendChild(h3);
+                        }
+                        if (item.desc) {
+                            const p = document.createElement('p');
+                            p.textContent = item.desc;
+                            overlay.appendChild(p);
+                        }
+                        div.appendChild(overlay);
+                    }
+                    bannerSlides.appendChild(div);
+                    const dot = document.createElement('button');
+                    dot.className = 'dot' + (i === 0 ? ' active' : '');
+                    dot.dataset.index = i;
+                    dot.addEventListener('click', () => goToBanner(i));
+                    bannerDots.appendChild(dot);
+                });
+                goToBanner(0);
+                startAutoSlide();
+            }
+
+            function goToBanner(index) {
+                bannerIndex = index;
+                const total = bannerData.length;
+                if (total === 0) return;
+                if (bannerIndex < 0) bannerIndex = total - 1;
+                if (bannerIndex >= total) bannerIndex = 0;
+                bannerSlides.style.transform = `translateX(-${bannerIndex * 100}%)`;
+                document.querySelectorAll('#bannerDots .dot').forEach((d, i) => {
+                    d.classList.toggle('active', i === bannerIndex);
+                });
+            }
+
+            function startAutoSlide() {
+                if (autoSlideInterval) clearInterval(autoSlideInterval);
+                if (bannerData.length > 1) {
+                    autoSlideInterval = setInterval(() => {
+                        goToBanner(bannerIndex + 1);
+                    }, 5000);
+                }
+            }
+
+            bannerPrev.addEventListener('click', () => {
+                goToBanner(bannerIndex - 1);
+                startAutoSlide();
+            });
+            bannerNext.addEventListener('click', () => {
+                goToBanner(bannerIndex + 1);
+                startAutoSlide();
+            });
+
+            // Load banners
+            function loadBanners() {
+                db.ref('banners').on('value', snap => {
+                    const data = snap.val();
+                    bannerData = data ? Object.values(data) : [];
+                    renderBannerSlider();
+                });
+            }
+
+            // Admin banner management
+            function loadAdminBanners() {
+                db.ref('banners').on('value', snap => {
+                    const data = snap.val();
+                    const list = document.getElementById('adminBannerList');
+                    list.innerHTML = '';
+                    if (data) {
+                        Object.keys(data).forEach(key => {
+                            const item = data[key];
+                            const url = typeof item === 'string' ? item : item.url || '';
+                            const title = typeof item === 'object' ? item.title || '' : '';
+                            const desc = typeof item === 'object' ? item.desc || '' : '';
+                            const div = document.createElement('div');
+                            div.style.cssText =
+                                'display:flex;align-items:center;gap:10px;padding:8px;background:rgba(13,31,45,0.7);border-radius:12px;margin-bottom:6px;';
+                            div.innerHTML = `
+                                        <img src="${url}" style="width:60px;height:40px;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'" />
+                                        <div style="flex:1;color:#c8dcee;font-size:13px;word-break:break-all;">
+                                            <div>${title || 'শিরোনাম নেই'}</div>
+                                            <small style="color:#5a7a96;">${desc || ''}</small>
+                                        </div>
+                                        <button class="btn btn-danger btn-sm" onclick="deleteBanner('${key}')" style="padding:4px 12px;font-size:12px;width:auto;">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    `;
+                            list.appendChild(div);
+                        });
+                    } else {
+                        list.innerHTML =
+                            '<p style="color:#5a7a96;text-align:center;font-size:13px;">কোনো ব্যানার নেই</p>';
+                    }
+                });
+            }
+
+            window.deleteBanner = function(key) {
+                if (confirm('এই ব্যানার ডিলিট করতে চান?')) {
+                    db.ref('banners/' + key).remove().then(() => {
+                        showNotification('✅ ব্যানার ডিলিট করা হয়েছে', 'success');
+                    }).catch(err => showNotification('ত্রুটি: ' + err.message, 'error'));
+                }
+            };
+
+            document.getElementById('adminAddBannerBtn').addEventListener('click', function() {
+                const url = document.getElementById('adminBannerInput').value.trim();
+                const title = document.getElementById('adminBannerTitle').value.trim();
+                const desc = document.getElementById('adminBannerDesc').value.trim();
+                if (!url) {
+                    showNotification('ব্যানার লিংক দিন', 'error');
+                    return;
+                }
+                const bannerData = { url, title, desc };
+                db.ref('banners').push(bannerData).then(() => {
+                    document.getElementById('adminBannerInput').value = '';
+                    document.getElementById('adminBannerTitle').value = '';
+                    document.getElementById('adminBannerDesc').value = '';
+                    showNotification('✅ ব্যানার যোগ করা হয়েছে', 'success');
+                }).catch(err => showNotification('ত্রুটি: ' + err.message, 'error'));
+            });
+
+            // ===== NOTIFICATION SYSTEM =====
+            function showNotification(message, type = 'info') {
+                notifText.textContent = message;
+                notification.className = 'notification show ' + type;
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 5000);
+            }
+
+            window.closeNotification = function() {
+                notification.classList.remove('show');
+            };
+
+            // ===== AMOUNT SELECTION =====
+            window.selectAmount = function(amount) {
+                document.querySelectorAll('.amount-select-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                document.querySelector(`.amount-select-btn[data-amount="${amount}"]`).classList.add('selected');
+                selectedAmount.value = amount;
+                addAmount.value = amount;
+            };
+
+            // ===== GLOBAL FUNCTIONS =====
+            window.selectPayment = function(method) {
+                document.querySelectorAll('.payment-method-card').forEach(c => c.classList.remove('selected'));
+                document.querySelector(`.payment-method-card[data-method="${method}"]`).classList.add('selected');
+                selectedPaymentMethod.value = method;
+                selectedMethodLabel.textContent = method === 'bikash' ? 'বিকাশ' : 'নগদ';
+            };
+
+            window.selectWithdrawMethod = function(method) {
+                document.querySelectorAll('.withdraw-method-card').forEach(c => c.classList.remove('selected'));
+                document.querySelector(`.withdraw-method-card[data-method="${method}"]`).classList.add('selected');
+                selectedWithdrawMethod.value = method;
+                if (method === 'recharge') {
+                    operatorSection.classList.remove('hidden');
+                    withdrawTargetLabel.textContent = 'যে নাম্বারে রিচার্জ করতে চান';
+                } else {
+                    operatorSection.classList.add('hidden');
+                    withdrawTargetLabel.textContent = 'যে নাম্বারে টাকা পাঠাবেন';
+                }
+            };
+
+            window.selectOperator = function(op) {
+                document.querySelectorAll('.operator-card').forEach(c => c.classList.remove('selected'));
+                document.querySelector(`.operator-card[data-operator="${op}"]`).classList.add('selected');
+                selectedOperator.value = op;
+            };
+
+            window.copyAdminNumber = function(type) {
+                const number = type === 'bikash' ? adminBikashNumber.textContent : adminNagadNumber.textContent;
+                const feedbackId = type === 'bikash' ? 'adminCopyFeedbackBikash' : 'adminCopyFeedbackNagad';
+                if (number && number !== 'লোড হচ্ছে...') {
+                    navigator.clipboard.writeText(number).then(() => {
+                        document.getElementById(feedbackId).classList.remove('hidden');
+                        setTimeout(() => document.getElementById(feedbackId).classList.add('hidden'), 2000);
+                    }).catch(() => {
+                        const ta = document.createElement('textarea');
+                        ta.value = number;
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                        document.getElementById(feedbackId).classList.remove('hidden');
+                        setTimeout(() => document.getElementById(feedbackId).classList.add('hidden'), 2000);
+                    });
+                }
+            };
+
+            window.copyUserNumber = function(type) {
+                const number = type === 'bikash' ? userBikashText.textContent : userNagadText.textContent;
+                const feedbackId = type === 'bikash' ? 'userCopyFeedbackBikash' : 'userCopyFeedbackNagad';
+                if (number && number !== 'লোড হচ্ছে...') {
+                    navigator.clipboard.writeText(number).then(() => {
+                        document.getElementById(feedbackId).classList.remove('hidden');
+                        setTimeout(() => document.getElementById(feedbackId).classList.add('hidden'), 2000);
+                    }).catch(() => {
+                        const ta = document.createElement('textarea');
+                        ta.value = number;
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                        document.getElementById(feedbackId).classList.remove('hidden');
+                        setTimeout(() => document.getElementById(feedbackId).classList.add('hidden'), 2000);
+                    });
+                }
+            };
+
+            window.editAdminNumber = function(type) {
+                const formId = type === 'bikash' ? 'adminEditBikashForm' : 'adminEditNagadForm';
+                const inputId = type === 'bikash' ? 'adminEditBikashInput' : 'adminEditNagadInput';
+                const current = type === 'bikash' ? adminBikashNumber.textContent : adminNagadNumber.textContent;
+                const form = document.getElementById(formId);
+                form.classList.toggle('show');
+                document.getElementById(inputId).value = current;
+                if (form.classList.contains('show')) {
+                    document.getElementById(inputId).focus();
+                }
+            };
+
+            window.closeAdminEdit = function(type) {
+                const formId = type === 'bikash' ? 'adminEditBikashForm' : 'adminEditNagadForm';
+                document.getElementById(formId).classList.remove('show');
+            };
+
+            window.saveAdminNumber = function(type) {
+                const inputId = type === 'bikash' ? 'adminEditBikashInput' : 'adminEditNagadInput';
+                const number = document.getElementById(inputId).value.trim();
+                if (!number || number.length < 11) {
+                    showNotification('সঠিক নাম্বার দিন (০১XXXXXXXXX)', 'error');
+                    return;
+                }
+                const path = type === 'bikash' ? 'adminSettings/bikashNumber' : 'adminSettings/nagadNumber';
+                db.ref(path).set(number).then(() => {
+                    closeAdminEdit(type);
+                    showNotification('✅ নাম্বার আপডেট করা হয়েছে!', 'success');
+                }).catch(err => showNotification('ত্রুটি: ' + err.message, 'error'));
+            };
+
+            // ===== HELPERS =====
+            function generateTransactionId() {
+                const ts = Date.now().toString(36);
+                const rand = Math.random().toString(36).substring(2, 8);
+                return `TXN-${ts}-${rand}`.toUpperCase();
+            }
+
+            function updateStatus(msg, isError = false) {
+                statusDiv.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i> ${msg}`;
+                statusDiv.className = 'status-msg';
+                if (isError) statusDiv.classList.add('error');
+                else statusDiv.classList.add('success');
+                showNotification(msg, isError ? 'error' : 'success');
+            }
+
+            function setAuthTab(tabId) {
+                document.querySelectorAll('#authTabBar .tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('#authSection .tab-panel').forEach(p => p.classList.remove('active-panel'));
+                document.querySelector(`#authTabBar .tab-btn[data-tab="${tabId}"]`).classList.add('active');
+                document.getElementById(tabId).classList.add('active-panel');
+            }
+
+            function showTransactionPanel(panel) {
+                sendPanel.classList.add('hidden');
+                addPanel.classList.add('hidden');
+                withdrawPanel.classList.add('hidden');
+                transactionsPanel.classList.add('hidden');
+                chatPanel.classList.add('hidden');
+                userListPanel.classList.add('hidden');
+                settingsPanel.classList.remove('active');
+                editProfilePanel.classList.add('hidden');
+                if (panel === 'send') sendPanel.classList.remove('hidden');
+                else if (panel === 'add') {
+                    addPanel.classList.remove('hidden');
+                    selectPayment('bikash');
+                    document.querySelectorAll('.amount-select-btn').forEach(btn => btn.classList.remove('selected'));
+                    selectedAmount.value = '0';
+                    addAmount.value = '';
+                } else if (panel === 'withdraw') {
+                    withdrawPanel.classList.remove('hidden');
+                    selectWithdrawMethod('bikash');
+                    selectOperator('gp');
+                } else if (panel === 'transactions') transactionsPanel.classList.remove('hidden');
+                else if (panel === 'chat') chatPanel.classList.remove('hidden');
+                else if (panel === 'users') userListPanel.classList.remove('hidden');
+                else if (panel === 'settings') {
+                    settingsPanel.classList.add('active');
+                    loadSettingsData();
+                }
+                statusDiv.innerHTML = `<i class="fas fa-info-circle"></i> প্রস্তুত`;
+                statusDiv.className = 'status-msg';
+            }
+
+            // ===== SETTINGS FUNCTIONS =====
+            function loadSettingsData() {
+                const uid = currentUserId.value;
+                if (!uid) return;
+                db.ref('users/' + uid).once('value').then(snap => {
+                    const data = snap.val();
+                    if (data) {
+                        // Load last profile update time
+                        if (data.lastProfileUpdate) {
+                            lastProfileUpdate.value = data.lastProfileUpdate;
+                        }
+                    }
+                });
+            }
+
+            function canUpdateProfile() {
+                const lastUpdate = parseInt(lastProfileUpdate.value) || 0;
+                const now = Date.now();
+                const daysDiff = (now - lastUpdate) / (1000 * 60 * 60 * 24);
+                return daysDiff >= 7 || lastUpdate === 0;
+            }
+
+            function getDaysRemaining() {
+                const lastUpdate = parseInt(lastProfileUpdate.value) || 0;
+                const now = Date.now();
+                const daysDiff = (now - lastUpdate) / (1000 * 60 * 60 * 24);
+                if (daysDiff >= 7 || lastUpdate === 0) return 0;
+                return Math.ceil(7 - daysDiff);
+            }
+
+            window.openEditProfile = function(type) {
+                const uid = currentUserId.value;
+                if (!uid) {
+                    showNotification('আপনি লগইন নন', 'error');
+                    return;
+                }
+
+                // Check if can update
+                if (!canUpdateProfile()) {
+                    const daysLeft = getDaysRemaining();
+                    editProfileWarning.classList.remove('hidden');
+                    editProfileWarningText.textContent = `আপনি আজকে ইতিমধ্যে পরিবর্তন করেছেন। ${daysLeft} দিন পর আবার পরিবর্তন করতে পারবেন।`;
+                    editProfileSaveBtn.disabled = true;
+                    editProfileSaveBtn.classList.add('btn-disabled');
+                } else {
+                    editProfileWarning.classList.add('hidden');
+                    editProfileSaveBtn.disabled = false;
+                    editProfileSaveBtn.classList.remove('btn-disabled');
+                }
+
+                // Set form based on type
+                const labels = {
+                    'name': { title: 'নাম পরিবর্তন', label: 'নতুন নাম', icon: 'fa-user', placeholder: 'আপনার নতুন নাম দিন' },
+                    'phone': { title: 'মোবাইল নাম্বার পরিবর্তন', label: 'নতুন মোবাইল নাম্বার', icon: 'fa-phone',
+                    placeholder: '০১XXXXXXXXX' },
+                    'password': { title: 'পাসওয়ার্ড পরিবর্তন', label: 'নতুন পাসওয়ার্ড', icon: 'fa-lock',
+                        placeholder: 'নতুন পাসওয়ার্ড দিন (মিনিমাম ৬ অক্ষর)' },
+                    'email': { title: 'ইমেইল পরিবর্তন', label: 'নতুন ইমেইল', icon: 'fa-envelope',
+                        placeholder: 'example@mail.com' },
+                    'address': { title: 'ঠিকানা পরিবর্তন', label: 'নতুন ঠিকানা', icon: 'fa-map-pin',
+                        placeholder: 'আপনার নতুন ঠিকানা দিন' }
+                };
+
+                const info = labels[type] || labels.name;
+                editProfileType.value = type;
+                editProfileTitle.textContent = info.title;
+                editProfileLabel.innerHTML = `<i class="fas ${info.icon}"></i> ${info.label}`;
+                editProfileInput.placeholder = info.placeholder;
+                editProfileInput.value = '';
+                editProfileError.classList.add('hidden');
+                editProfileSuccess.classList.add('hidden');
+
+                // Load current value
+                db.ref('users/' + uid + '/' + type).once('value').then(snap => {
+                    const val = snap.val() || '';
+                    if (type !== 'password') {
+                        editProfileInput.value = val;
+                    }
+                });
+
+                // Show edit panel
+                settingsPanel.classList.remove('active');
+                editProfilePanel.classList.remove('hidden');
+                document.getElementById('transactionPanel').scrollIntoView({ behavior: 'smooth' });
+            };
+
+            document.getElementById('editProfileSaveBtn').addEventListener('click', function() {
+                const uid = currentUserId.value;
+                if (!uid) {
+                    showNotification('আপনি লগইন নন', 'error');
+                    return;
+                }
+
+                if (!canUpdateProfile()) {
+                    showNotification('আপনি ৭ দিনের মধ্যে পরিবর্তন করতে পারবেন না!', 'error');
+                    return;
+                }
+
+                const type = editProfileType.value;
+                const newValue = editProfileInput.value.trim();
+
+                if (!newValue) {
+                    editProfileError.textContent = 'দয়া করে মান দিন';
+                    editProfileError.classList.remove('hidden');
+                    return;
+                }
+
+                if (type === 'password' && newValue.length < 6) {
+                    editProfileError.textContent = 'পাসওয়ার্ড ৬ অক্ষরের বেশি হতে হবে';
+                    editProfileError.classList.remove('hidden');
+                    return;
+                }
+
+                if (type === 'phone') {
+                    if (newValue.length < 11 || !newValue.match(/^01[3-9]\d{8}$/)) {
+                        editProfileError.textContent = 'সঠিক মোবাইল নাম্বার দিন (01XXXXXXXXX)';
+                        editProfileError.classList.remove('hidden');
+                        return;
+                    }
+                    // Check if phone already exists for other users
+                    db.ref('users').orderByChild('phone').equalTo(newValue).once('value').then(snap => {
+                        let exists = false;
+                        snap.forEach(child => {
+                            if (child.key !== uid) {
+                                exists = true;
+                            }
+                        });
+                        if (exists) {
+                            editProfileError.textContent = 'এই নাম্বারটি ইতিমধ্যে ইউজ করা হয়েছে!';
+                            editProfileError.classList.remove('hidden');
+                            return;
+                        }
+                        saveProfileUpdate(uid, type, newValue);
+                    });
+                    return;
+                }
+
+                if (type === 'name') {
+                    // Check if name already exists
+                    db.ref('users').orderByChild('name').equalTo(newValue).once('value').then(snap => {
+                        let exists = false;
+                        snap.forEach(child => {
+                            if (child.key !== uid) {
+                                exists = true;
+                            }
+                        });
+                        if (exists) {
+                            editProfileError.textContent = 'এই নামটি ইতিমধ্যে ইউজ করা হয়েছে!';
+                            editProfileError.classList.remove('hidden');
+                            return;
+                        }
+                        saveProfileUpdate(uid, type, newValue);
+                    });
+                    return;
+                }
+
+                saveProfileUpdate(uid, type, newValue);
+            });
+
+            function saveProfileUpdate(uid, type, value) {
+                const updates = {};
+                updates['users/' + uid + '/' + type] = value;
+                updates['users/' + uid + '/lastProfileUpdate'] = Date.now();
+
+                db.ref().update(updates).then(() => {
+                    editProfileSuccess.textContent = '✅ সফলভাবে পরিবর্তন করা হয়েছে!';
+                    editProfileSuccess.classList.remove('hidden');
+                    editProfileError.classList.add('hidden');
+                    lastProfileUpdate.value = Date.now();
+
+                    // Update display
+                    if (type === 'name') {
+                        displayName.textContent = value;
+                        adminNameDisplay.textContent = value;
+                    } else if (type === 'phone') {
+                        displayPhone.textContent = value;
+                        adminPhoneDisplay.textContent = value;
+                    }
+
+                    showNotification('✅ প্রোফাইল সফলভাবে আপডেট করা হয়েছে!', 'success');
+
+                    // Disable button for 7 days
+                    editProfileSaveBtn.disabled = true;
+                    editProfileSaveBtn.classList.add('btn-disabled');
+                    editProfileWarning.classList.remove('hidden');
+                    editProfileWarningText.textContent = 'আপনি আজকে পরিবর্তন করেছেন। ৭ দিন পর আবার পরিবর্তন করতে পারবেন।';
+
+                    setTimeout(() => {
+                        editProfilePanel.classList.add('hidden');
+                        settingsPanel.classList.add('active');
+                    }, 2000);
+                }).catch(err => {
+                    editProfileError.textContent = 'ত্রুটি: ' + err.message;
+                    editProfileError.classList.remove('hidden');
+                    showNotification('ত্রুটি: ' + err.message, 'error');
+                });
+            }
+
+            document.getElementById('editProfileCancelBtn').addEventListener('click', function() {
+                editProfilePanel.classList.add('hidden');
+                settingsPanel.classList.add('active');
+            });
+
+            document.getElementById('settingsBackBtn').addEventListener('click', function() {
+                settingsPanel.classList.remove('active');
+                showTransactionPanel('send');
+            });
+
+            document.getElementById('settingsLogoutBtn').addEventListener('click', function() {
+                performLogout();
+            });
+
+            // ===== PROFILE HEADER CLICK - OPEN SETTINGS =====
+            profileHeader.addEventListener('click', function(e) {
+                // Don't open if clicking on logout button
+                if (e.target.closest('#logoutBtn')) return;
+                if (currentUserId.value) {
+                    showTransactionPanel('settings');
+                }
+            });
+
+            // ===== LOAD ADMIN NUMBERS =====
+            function loadAdminNumbers() {
+                db.ref('adminSettings/bikashNumber').on('value', snap => {
+                    const num = snap.val() || '০১৭XXXXXXXX';
+                    adminBikashNumber.textContent = num;
+                    userBikashText.textContent = num;
+                });
+                db.ref('adminSettings/nagadNumber').on('value', snap => {
+                    const num = snap.val() || '০১৭XXXXXXXX';
+                    adminNagadNumber.textContent = num;
+                    userNagadText.textContent = num;
+                });
+            }
+
+            // ===== LOAD USER DATA =====
+            function loadUserData(uid) {
+                if (!uid) return;
+                db.ref('users/' + uid).on('value', snap => {
+                    const data = snap.val();
+                    if (data) {
+                        displayName.textContent = data.name || 'ব্যবহারকারী';
+                        displayPhone.textContent = data.phone || '+880';
+                        userBalance.textContent = (data.balance || 0).toFixed(2);
+
+                        adminNameDisplay.textContent = data.name || 'এডমিন';
+                        adminPhoneDisplay.textContent = data.phone || '+880';
+
+                        // Last login time
+                        if (data.lastLogin) {
+                            const date = new Date(data.lastLogin);
+                            lastLoginTime.textContent = 'শেষ লগইন: ' + date.toLocaleString();
+                        }
+
+                        if (data.isAdmin === true) {
+                            isAdminInput.value = 'true';
+                            adminBadge.classList.remove('hidden');
+                            adminPanelButton.classList.remove('hidden');
+                            loadAdminNumbers();
+                            loadAdminPendingDeposits();
+                            loadAdminPendingWithdrawals();
+                            setupAdminActions();
+                            loadAdminBanners();
+                            loadAdminUserList();
+                        } else {
+                            isAdminInput.value = 'false';
+                            adminBadge.classList.add('hidden');
+                            adminPanelButton.classList.add('hidden');
+                            loadAdminNumbers();
+                        }
+                    }
+                });
+            }
+
+            // ===== LOAD ADMIN USER LIST =====
+            function loadAdminUserList() {
+                const list = document.getElementById('adminUserList');
+                db.ref('users').on('value', snap => {
+                    list.innerHTML = '';
+                    let hasData = false;
+                    snap.forEach(child => {
+                        hasData = true;
+                        const user = child.val();
+                        const div = document.createElement('div');
+                        div.className = 'admin-user-item';
+                        div.innerHTML = `
+                                    <div class="user-info">
+                                        <strong>${user.name || 'ইউজার'}</strong>
+                                        <small>📱 ${user.phone || ''}</small>
+                                        <small>💰 ${(user.balance || 0).toFixed(2)} টাকা</small>
+                                        ${user.isAdmin ? '<span style="color:#9b59b6;font-size:11px;font-weight:700;">👑 এডমিন</span>' : ''}
+                                    </div>
+                                    <div class="user-actions">
+                                        <button class="btn btn-primary btn-sm chat-with-user" data-uid="${child.key}" data-name="${user.name || 'ইউজার'}" data-phone="${user.phone || ''}" style="padding:4px 12px;font-size:12px;width:auto;background:linear-gradient(145deg,#6c5ce7,#4834d4);color:white;">
+                                            <i class="fas fa-comment"></i> চ্যাট
+                                        </button>
+                                    </div>
+                                `;
+                        list.appendChild(div);
+                    });
+                    if (!hasData) {
+                        list.innerHTML =
+                            '<p style="color:#5a7a96;text-align:center;font-size:13px;">কোনো ইউজার নেই</p>';
+                    }
+                    document.querySelectorAll('.chat-with-user').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const targetUid = this.dataset.uid;
+                            const targetName = this.dataset.name;
+                            const targetPhone = this.dataset.phone;
+                            adminPage.classList.remove('active');
+                            document.getElementById('appContainer').style.display = 'block';
+                            showTransactionPanel('chat');
+                            openChatWith(targetUid, targetName, targetPhone);
+                        });
+                    });
+                });
+            }
+
+            // ===== LOAD USER TRANSACTIONS =====
+            function loadUserTransactions(uid) {
+                const list = document.getElementById('transactionsList');
+                db.ref('transactions').orderByChild('userId').equalTo(uid).on('value', snap => {
+                    list.innerHTML = '';
+                    let hasData = false;
+                    snap.forEach(child => {
+                        hasData = true;
+                        const tx = child.val();
+                        const div = document.createElement('div');
+                        div.className = 'transaction-item';
+                        const statusClass = tx.status === 'approved' ? 'status-approved' :
+                            tx.status === 'rejected' ? 'status-rejected' : 'status-pending';
+                        const statusText = tx.status === 'approved' ? '✅ অনুমোদিত' :
+                            tx.status === 'rejected' ? '❌ বাতিল' : '⏳ অপেক্ষমান';
+                        let typeLabel = tx.type === 'deposit' ? 'জমা' :
+                            tx.type === 'withdraw' ? (tx.withdrawMethod === 'recharge' ? 'রিচার্জ' : 'উত্তোলন') : 'পাঠান';
+                        const amountColor = tx.type === 'deposit' ? '#2ecc71' :
+                            tx.type === 'withdraw' ? '#e67e22' : '#f5c842';
+                        const amountSign = tx.type === 'deposit' ? '+' : '-';
+                        const methodText = tx.paymentMethod ? (tx.paymentMethod === 'bikash' ? 'বিকাশ' : 'নগদ') : '';
+                        const withdrawMethodText = tx.withdrawMethod ? (tx.withdrawMethod === 'bikash' ? 'বিকাশ' :
+                            tx.withdrawMethod === 'nagad' ? 'নগদ' : 'রিচার্জ') : '';
+                        const operatorText = tx.operator ? tx.operator.toUpperCase() : '';
+                        div.innerHTML = `
+                                    <div class="info">
+                                        <strong>${typeLabel} ${methodText ? 'via '+methodText : ''} ${withdrawMethodText ? 'via '+withdrawMethodText : ''} ${operatorText ? '('+operatorText+')' : ''}</strong>
+                                        <small>${tx.transactionId}</small>
+                                        <small>${tx.targetPhone ? '📱 '+tx.targetPhone : ''}</small>
+                                        <small>${tx.trxId ? 'TrxID: '+tx.trxId : ''}</small>
+                                        <small>${new Date(tx.timestamp).toLocaleString()}</small>
+                                    </div>
+                                    <div style="text-align:right;">
+                                        <div style="color:${amountColor};font-weight:700;">${amountSign} ${tx.amount} টাকা</div>
+                                        <span class="status-badge ${statusClass}">${statusText}</span>
+                                    </div>
+                                `;
+                        list.appendChild(div);
+                    });
+                    if (!hasData) {
+                        list.innerHTML = '<p class="small-text" style="text-align:center;color:#5a7a96;">কোনো লেনদেন নেই</p>';
+                    }
+                });
+            }
+
+            // ===== LOAD ADMIN PENDING DEPOSITS =====
+            function loadAdminPendingDeposits() {
+                db.ref('transactions').orderByChild('status').equalTo('pending').on('value', snap => {
+                    adminPendingDepositsList.innerHTML = '';
+                    let count = 0;
+                    snap.forEach(child => {
+                        const tx = child.val();
+                        if (tx.type === 'deposit') {
+                            count++;
+                            const methodText = tx.paymentMethod ? (tx.paymentMethod === 'bikash' ? 'বিকাশ' : 'নগদ') :
+                                '';
+                            const div = document.createElement('div');
+                            div.className = 'transaction-item';
+                            div.style.borderLeftColor = '#2ecc71';
+                            div.innerHTML = `
+                                        <div class="info">
+                                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                                <strong>${tx.userName || 'ইউজার'}</strong>
+                                                <span class="request-type type-deposit">জমা ${methodText ? 'via '+methodText : ''}</span>
+                                            </div>
+                                            <div class="amount-display">💰 ${tx.amount} টাকা</div>
+                                            <small>📱 ${tx.userPhone || ''}</small>
+                                            <small>🆔 ${tx.transactionId}</small>
+                                            <small>🆔 TrxID: ${tx.trxId || ''}</small>
+                                            <small>📅 ${new Date(tx.timestamp).toLocaleString()}</small>
+                                        </div>
+                                        <div style="text-align:right;">
+                                            <span class="status-badge status-pending">⏳ অপেক্ষমান</span>
+                                            <div class="admin-actions">
+                                                <button class="btn btn-success approve-btn" data-id="${child.key}" data-type="deposit" style="padding:6px 12px;font-size:12px;">
+                                                    <i class="fas fa-check"></i> কনফার্ম
+                                                </button>
+                                                <button class="btn btn-danger reject-btn" data-id="${child.key}" data-type="deposit" style="padding:6px 12px;font-size:12px;">
+                                                    <i class="fas fa-times"></i> বাতিল
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `;
+                            adminPendingDepositsList.appendChild(div);
+                        }
+                    });
+                    adminPendingDepositCount.textContent = count;
+                    adminNoPendingDepositMsg.style.display = count > 0 ? 'none' : 'block';
+                });
+            }
+
+            // ===== LOAD ADMIN PENDING WITHDRAWALS =====
+            function loadAdminPendingWithdrawals() {
+                db.ref('transactions').orderByChild('status').equalTo('pending').on('value', snap => {
+                    adminPendingWithdrawalsList.innerHTML = '';
+                    let count = 0;
+                    snap.forEach(child => {
+                        const tx = child.val();
+                        if (tx.type === 'withdraw') {
+                            count++;
+                            const methodText = tx.withdrawMethod ? (tx.withdrawMethod === 'bikash' ? 'বিকাশ' :
+                                tx.withdrawMethod === 'nagad' ? 'নগদ' : 'রিচার্জ') : '';
+                            const operatorText = tx.operator ? tx.operator.toUpperCase() : '';
+                            const div = document.createElement('div');
+                            div.className = 'transaction-item';
+                            div.style.borderLeftColor = '#e67e22';
+                            div.innerHTML = `
+                                        <div class="info">
+                                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                                <strong>${tx.userName || 'ইউজার'}</strong>
+                                                <span class="request-type type-withdraw">${methodText === 'রিচার্জ' ? 'রিচার্জ' : 'উত্তোলন'} ${methodText ? 'via '+methodText : ''} ${operatorText ? '('+operatorText+')' : ''}</span>
+                                            </div>
+                                            <div class="amount-display">💰 ${tx.amount} টাকা</div>
+                                            <small>📱 ${tx.userPhone || ''}</small>
+                                            <small>🆔 ${tx.transactionId}</small>
+                                            <small>📤 পাঠান: ${tx.targetPhone || ''}</small>
+                                            <small>📅 ${new Date(tx.timestamp).toLocaleString()}</small>
+                                        </div>
+                                        <div style="text-align:right;">
+                                            <span class="status-badge status-pending">⏳ অপেক্ষমান</span>
+                                            <div class="admin-actions">
+                                                <button class="btn btn-success approve-btn" data-id="${child.key}" data-type="withdraw" style="padding:6px 12px;font-size:12px;">
+                                                    <i class="fas fa-check"></i> কনফার্ম
+                                                </button>
+                                                <button class="btn btn-danger reject-btn" data-id="${child.key}" data-type="withdraw" style="padding:6px 12px;font-size:12px;">
+                                                    <i class="fas fa-times"></i> বাতিল
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `;
+                            adminPendingWithdrawalsList.appendChild(div);
+                        }
+                    });
+                    adminPendingWithdrawCount.textContent = count;
+                    adminNoPendingWithdrawMsg.style.display = count > 0 ? 'none' : 'block';
+                });
+            }
+
+            // ===== SETUP ADMIN ACTIONS =====
+            function setupAdminActions() {
+                document.addEventListener('click', function(e) {
+                    const target = e.target.closest('.approve-btn, .reject-btn');
+                    if (!target) return;
+
+                    const txId = target.dataset.id;
+                    const type = target.dataset.type;
+                    const action = target.classList.contains('approve-btn') ? 'approve' : 'reject';
+
+                    if (!txId) return;
+
+                    db.ref('transactions/' + txId).once('value').then(snap => {
+                        const tx = snap.val();
+                        if (!tx) return;
+
+                        const userId = tx.userId;
+
+                        if (action === 'approve') {
+                            // Play sound for payment confirmation
+                            playSound();
+
+                            if (type === 'deposit') {
+                                db.ref('users/' + userId + '/balance').once('value').then(balanceSnap => {
+                                    const currentBalance = balanceSnap.val() || 0;
+                                    const newBalance = currentBalance + tx.amount;
+                                    db.ref('users/' + userId + '/balance').set(newBalance).then(() => {
+                                        db.ref('transactions/' + txId + '/status').set('approved');
+                                        showNotification('✅ জমার অনুরোধ অনুমোদিত! টাকা যোগ করা হয়েছে',
+                                            'success');
+                                    });
+                                });
+                            } else if (type === 'withdraw') {
+                                db.ref('users/' + userId + '/balance').once('value').then(balanceSnap => {
+                                    const currentBalance = balanceSnap.val() || 0;
+                                    if (currentBalance < tx.amount) {
+                                        showNotification('❌ ব্যালেন্স অপর্যাপ্ত!', 'error');
+                                        return;
+                                    }
+                                    const newBalance = currentBalance - tx.amount;
+                                    db.ref('users/' + userId + '/balance').set(newBalance).then(() => {
+                                        db.ref('transactions/' + txId + '/status').set('approved');
+                                        const method = tx.withdrawMethod === 'recharge' ? 'রিচার্জ' :
+                                        'উত্তোলন';
+                                        showNotification(`✅ ${method} অনুরোধ অনুমোদিত! টাকা কেটে নেওয়া হয়েছে`,
+                                            'success');
+                                    });
+                                });
+                            }
+                        } else {
+                            db.ref('transactions/' + txId + '/status').set('rejected');
+                            showNotification('❌ অনুরোধ বাতিল করা হয়েছে', 'error');
+                        }
+                    }).catch(err => showNotification('ত্রুটি: ' + err.message, 'error'));
+                });
+            }
+
+            // ===== CHAT SYSTEM =====
+            function openChatWith(targetUid, targetName, targetPhone) {
+                currentChatTarget.value = targetUid;
+                chatConversationContainer.classList.remove('hidden');
+                chatListContainer.classList.add('hidden');
+                chatUserProfile.classList.remove('hidden');
+
+                // Load user profile
+                db.ref('users/' + targetUid).once('value').then(snap => {
+                    const user = snap.val();
+                    if (user) {
+                        chatUserName.textContent = user.name || 'ইউজার';
+                        chatUserPhone.textContent = user.phone || '+880';
+                        chatUserBalance.textContent = (user.balance || 0).toFixed(2) + ' টাকা';
+                        chatUserStatus.textContent = 'অনলাইন';
+                        chatUserStatus.className = 'status online';
+                    }
+                });
+
+                // Load messages
+                const chatId = getChatId(currentUserId.value, targetUid);
+                loadChatMessages(chatId);
+            }
+
+            function getChatId(uid1, uid2) {
+                const ids = [uid1, uid2].sort();
+                return `chat_${ids[0]}_${ids[1]}`;
+            }
+
+            function loadChatMessages(chatId) {
+                chatMessages.innerHTML = '';
+                db.ref('chats/' + chatId).orderByChild('timestamp').on('value', snap => {
+                    chatMessages.innerHTML = '';
+                    let hasData = false;
+                    snap.forEach(child => {
+                        hasData = true;
+                        const msg = child.val();
+                        // Play sound if message is received (not sent by current user)
+                        if (msg.senderId !== currentUserId.value) {
+                            playSound();
+                        }
+                        const div = document.createElement('div');
+                        div.className = 'msg ' + (msg.senderId === currentUserId.value ? 'sent' : 'received');
+                        const time = new Date(msg.timestamp).toLocaleTimeString();
+                        div.innerHTML = `
+                                    ${msg.text}
+                                    <span class="msg-time">${time}</span>
+                                `;
+                        chatMessages.appendChild(div);
+                    });
+                    if (!hasData) {
+                        chatMessages.innerHTML =
+                            '<p style="color:#5a7a96;text-align:center;font-size:13px;padding:20px 0;">কোনো মেসেজ নেই</p>';
+                    }
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                });
+            }
+
+            function sendChatMessage() {
+                const text = chatInput.value.trim();
+                if (!text) return;
+                const targetUid = currentChatTarget.value;
+                if (!targetUid) return;
+                const chatId = getChatId(currentUserId.value, targetUid);
+                const msgRef = db.ref('chats/' + chatId).push();
+                msgRef.set({
+                    senderId: currentUserId.value,
+                    text: text,
+                    timestamp: Date.now()
+                }).then(() => {
+                    chatInput.value = '';
+                }).catch(err => showNotification('মেসেজ পাঠাতে ব্যর্থ: ' + err.message, 'error'));
+            }
+
+            chatSendBtn.addEventListener('click', sendChatMessage);
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') sendChatMessage();
+            });
+
+            chatBackBtn.addEventListener('click', function() {
+                chatConversationContainer.classList.add('hidden');
+                chatListContainer.classList.remove('hidden');
+                chatUserProfile.classList.add('hidden');
+                loadChatList();
+                const chatId = getChatId(currentUserId.value, currentChatTarget.value);
+                db.ref('chats/' + chatId).off();
+                currentChatTarget.value = '';
+            });
+
+            chatDeleteBtn.addEventListener('click', function() {
+                const targetUid = currentChatTarget.value;
+                if (!targetUid) return;
+                if (!confirm('এই চ্যাট সম্পূর্ণ ডিলিট করতে চান?')) return;
+                const chatId = getChatId(currentUserId.value, targetUid);
+                db.ref('chats/' + chatId).remove().then(() => {
+                    showNotification('✅ চ্যাট ডিলিট করা হয়েছে', 'success');
+                    chatConversationContainer.classList.add('hidden');
+                    chatListContainer.classList.remove('hidden');
+                    chatUserProfile.classList.add('hidden');
+                    loadChatList();
+                    currentChatTarget.value = '';
+                }).catch(err => showNotification('ত্রুটি: ' + err.message, 'error'));
+            });
+
+            function loadChatList() {
+                const uid = currentUserId.value;
+                if (!uid) return;
+                chatListContainer.innerHTML = '';
+                db.ref('chats').on('value', snap => {
+                    chatListContainer.innerHTML = '';
+                    const chatUsers = new Map();
+                    snap.forEach(child => {
+                        const chatId = child.key;
+                        const parts = chatId.replace('chat_', '').split('_');
+                        if (parts.includes(uid)) {
+                            const otherId = parts.find(id => id !== uid);
+                            if (otherId) {
+                                let lastMsg = '';
+                                let lastTime = 0;
+                                child.forEach(msg => {
+                                    const m = msg.val();
+                                    if (m.timestamp > lastTime) {
+                                        lastTime = m.timestamp;
+                                        lastMsg = m.text || '';
+                                    }
+                                });
+                                chatUsers.set(otherId, { lastMsg, lastTime });
+                            }
+                        }
+                    });
+                    if (chatUsers.size === 0) {
+                        chatListContainer.innerHTML =
+                            '<p style="color:#5a7a96;text-align:center;font-size:14px;padding:20px 0;">কোনো চ্যাট নেই</p>';
+                        return;
+                    }
+                    chatUsers.forEach((data, otherId) => {
+                        db.ref('users/' + otherId).once('value').then(userSnap => {
+                            const user = userSnap.val();
+                            if (!user) return;
+                            const div = document.createElement('div');
+                            div.className = 'chat-list-item';
+                            const time = new Date(data.lastTime).toLocaleTimeString();
+                            div.innerHTML = `
+                                        <div class="chat-info">
+                                            <strong>${user.name || 'ইউজার'}</strong>
+                                            <small>📱 ${user.phone || ''}</small>
+                                            <div class="chat-preview">${data.lastMsg || 'কোনো মেসেজ নেই'}</div>
+                                        </div>
+                                        <div class="chat-actions">
+                                            <button class="btn btn-primary btn-sm open-chat-btn" data-uid="${otherId}" data-name="${user.name || 'ইউজার'}" data-phone="${user.phone || ''}" style="padding:6px 14px;font-size:12px;width:auto;background:linear-gradient(145deg,#6c5ce7,#4834d4);color:white;">
+                                                <i class="fas fa-comment"></i> চ্যাট
+                                            </button>
+                                        </div>
+                                    `;
+                            chatListContainer.appendChild(div);
+                            div.querySelector('.open-chat-btn').addEventListener('click', function() {
+                                const targetUid = this.dataset.uid;
+                                const targetName = this.dataset.name;
+                                const targetPhone = this.dataset.phone;
+                                openChatWith(targetUid, targetName, targetPhone);
+                            });
+                        });
+                    });
+                });
+            }
+
+            // ===== USER LIST =====
+            function loadUserList() {
+                const uid = currentUserId.value;
+                if (!uid) return;
+                userListContainer.innerHTML = '';
+                db.ref('users').on('value', snap => {
+                    userListContainer.innerHTML = '';
+                    let hasData = false;
+                    snap.forEach(child => {
+                        if (child.key === uid) return;
+                        hasData = true;
+                        const user = child.val();
+                        const div = document.createElement('div');
+                        div.className = 'chat-list-item';
+                        div.innerHTML = `
+                                    <div class="chat-info">
+                                        <strong>${user.name || 'ইউজার'}</strong>
+                                        <small>📱 ${user.phone || ''}</small>
+                                        <small>💰 ${(user.balance || 0).toFixed(2)} টাকা</small>
+                                        ${user.isAdmin ? '<span style="color:#9b59b6;font-size:11px;font-weight:700;">👑 এডমিন</span>' : ''}
+                                    </div>
+                                    <div class="chat-actions">
+                                        <button class="btn btn-primary btn-sm chat-with-user-btn" data-uid="${child.key}" data-name="${user.name || 'ইউজার'}" data-phone="${user.phone || ''}" style="padding:6px 14px;font-size:12px;width:auto;background:linear-gradient(145deg,#6c5ce7,#4834d4);color:white;">
+                                            <i class="fas fa-comment"></i> চ্যাট
+                                        </button>
+                                        <button class="btn btn-profile btn-sm view-profile-btn" data-uid="${child.key}" style="padding:6px 14px;font-size:12px;width:auto;">
+                                            <i class="fas fa-user"></i> প্রোফাইল
+                                        </button>
+                                    </div>
+                                `;
+                        userListContainer.appendChild(div);
+
+                        div.querySelector('.chat-with-user-btn').addEventListener('click', function() {
+                            const targetUid = this.dataset.uid;
+                            const targetName = this.dataset.name;
+                            const targetPhone = this.dataset.phone;
+                            showTransactionPanel('chat');
+                            openChatWith(targetUid, targetName, targetPhone);
+                        });
+
+                        div.querySelector('.view-profile-btn').addEventListener('click', function() {
+                            const targetUid = this.dataset.uid;
+                            showUserProfile(targetUid);
+                        });
+                    });
+                    if (!hasData) {
+                        userListContainer.innerHTML =
+                            '<p style="color:#5a7a96;text-align:center;font-size:14px;padding:20px 0;">কোনো ইউজার নেই</p>';
+                    }
+                });
+            }
+
+            function showUserProfile(targetUid) {
+                db.ref('users/' + targetUid).once('value').then(snap => {
+                    const user = snap.val();
+                    if (!user) return;
+                    const msg = `
+                            📋 ইউজার প্রোফাইল
+                            ━━━━━━━━━━━━━━━━
+                            👤 নাম: ${user.name || 'ইউজার'}
+                            📱 ফোন: ${user.phone || '+880'}
+                            💰 ব্যালেন্স: ${(user.balance || 0).toFixed(2)} টাকা
+                            📧 ইমেইল: ${user.email || 'নেই'}
+                            📍 ঠিকানা: ${user.address || 'নেই'}
+                            ${user.isAdmin ? '👑 এডমিন' : '👤 সাধারণ ইউজার'}
+                            ━━━━━━━━━━━━━━━━
+                        `;
+                    showNotification(msg, 'info');
+                });
+            }
+
+            // ===== AUTH TAB LISTENERS =====
+            document.querySelectorAll('#authTabBar .tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    setAuthTab(this.dataset.tab);
+                });
+            });
+
+            goToSignup.addEventListener('click', () => setAuthTab('signupTab'));
+            goToLogin.addEventListener('click', () => setAuthTab('loginTab'));
+
+            // ===== PANEL NAVIGATION =====
+            showSend.addEventListener('click', () => showTransactionPanel('send'));
+            showAdd.addEventListener('click', () => {
+                showTransactionPanel('add');
+                loadAdminNumbers();
+                selectPayment('bikash');
+            });
+            showWithdraw.addEventListener('click', () => {
+                showTransactionPanel('withdraw');
+                selectWithdrawMethod('bikash');
+                selectOperator('gp');
+            });
+            showTransactions.addEventListener('click', () => {
+                showTransactionPanel('transactions');
+                loadUserTransactions(currentUserId.value);
+            });
+            showChatList.addEventListener('click', () => {
+                showTransactionPanel('chat');
+                loadChatList();
+            });
+            showUserList.addEventListener('click', () => {
+                showTransactionPanel('users');
+                loadUserList();
+            });
+
+            // ===== ADMIN PANEL NAVIGATION =====
+            document.getElementById('openAdminPanel').addEventListener('click', function() {
+                document.getElementById('appContainer').style.display = 'none';
+                adminPage.classList.add('active');
+                loadAdminBanners();
+                loadAdminUserList();
+            });
+
+            backToUserBtn.addEventListener('click', function() {
+                adminPage.classList.remove('active');
+                document.getElementById('appContainer').style.display = 'block';
+            });
+
+            adminLogoutBtn.addEventListener('click', function() {
+                adminPage.classList.remove('active');
+                document.getElementById('appContainer').style.display = 'block';
+                performLogout();
+            });
+
+            // ===== LOGOUT FUNCTION =====
+            function performLogout() {
+                const uid = currentUserId.value;
+                if (uid) {
+                    db.ref('users/' + uid + '/lastLogout').set(Date.now());
+                }
+                currentUserId.value = '';
+                isAdminInput.value = 'false';
+                dashboardSection.classList.add('hidden');
+                authSection.classList.remove('hidden');
+                adminBadge.classList.add('hidden');
+                adminPanelButton.classList.add('hidden');
+                setAuthTab('loginTab');
+                showNotification('লগআউট হয়েছে', 'info');
+                userBalance.textContent = '০.০০';
+                showTransactionPanel('send');
+                db.ref('chats').off();
+                settingsPanel.classList.remove('active');
+                editProfilePanel.classList.add('hidden');
+            }
+
+            logoutBtn.addEventListener('click', performLogout);
+
+            // ===== LOGIN =====
+            loginBtn.addEventListener('click', function() {
+                const phone = loginPhone.value.trim();
+                const pass = loginPassword.value.trim();
+                if (!phone || !pass) {
+                    showNotification('মোবাইল ও পাসওয়ার্ড দিন', 'error');
+                    return;
+                }
+                db.ref('users').orderByChild('phone').equalTo(phone).once('value').then(snap => {
+                    let found = false;
+                    snap.forEach(child => {
+                        const data = child.val();
+                        if (data.password === pass) {
+                            found = true;
+                            currentUserId.value = child.key;
+                            db.ref('users/' + child.key + '/lastLogin').set(Date.now());
+                            authSection.classList.add('hidden');
+                            dashboardSection.classList.remove('hidden');
+                            loadUserData(child.key);
+                            loadBanners();
+                            showNotification('স্বাগতম! লগইন সফল', 'success');
+                            loginPhone.value = '';
+                            loginPassword.value = '';
+                            return true;
+                        }
+                    });
+                    if (!found) {
+                        showNotification('মোবাইল বা পাসওয়ার্ড ভুল', 'error');
+                    }
+                }).catch(err => showNotification('লগইন ব্যর্থ: ' + err.message, 'error'));
+            });
+
+            // ===== SIGNUP =====
+            signupBtn.addEventListener('click', function() {
+                const name = signupName.value.trim();
+                const phone = signupPhone.value.trim();
+                const email = signupEmail.value.trim();
+                const address = signupAddress.value.trim();
+                const pass = signupPassword.value.trim();
+
+                // Reset errors
+                signupNameError.classList.add('hidden');
+                signupPhoneError.classList.add('hidden');
+
+                if (!name || !phone || !pass) {
+                    showNotification('নাম, মোবাইল ও পাসওয়ার্ড আবশ্যক', 'error');
+                    return;
+                }
+                if (pass.length < 6) {
+                    showNotification('পাসওয়ার্ড ৬ অক্ষরের বেশি দিন', 'error');
+                    return;
+                }
+
+                // Check if phone already exists
+                db.ref('users').orderByChild('phone').equalTo(phone).once('value').then(snap => {
+                    if (snap.exists()) {
+                        signupPhoneError.textContent = 'এই নাম্বারটি ইতিমধ্যে ইউজ করা হয়েছে!';
+                        signupPhoneError.classList.remove('hidden');
+                        showNotification('এই নাম্বারটি ইতিমধ্যে ইউজ করা হয়েছে!', 'error');
+                        return;
+                    }
+
+                    // Check if name already exists
+                    db.ref('users').orderByChild('name').equalTo(name).once('value').then(nameSnap => {
+                        if (nameSnap.exists()) {
+                            signupNameError.textContent = 'এই নামটি ইতিমধ্যে ইউজ করা হয়েছে!';
+                            signupNameError.classList.remove('hidden');
+                            showNotification('এই নামটি ইতিমধ্যে ইউজ করা হয়েছে!', 'error');
+                            return;
+                        }
+
+                        db.ref('users').once('value').then(allUsersSnap => {
+                            const isFirstUser = !allUsersSnap.exists();
+
+                            const newUserRef = db.ref('users').push();
+                            const userData = {
+                                name,
+                                phone,
+                                email: email || '',
+                                address: address || '',
+                                password: pass,
+                                balance: 0,
+                                isAdmin: isFirstUser,
+                                createdAt: Date.now(),
+                                lastLogin: Date.now()
+                            };
+                            newUserRef.set(userData).then(() => {
+                                currentUserId.value = newUserRef.key;
+                                authSection.classList.add('hidden');
+                                dashboardSection.classList.remove('hidden');
+                                loadUserData(newUserRef.key);
+                                loadBanners();
+                                if (isFirstUser) {
+                                    db.ref('adminSettings/bikashNumber').set('০১৭XXXXXXXX');
+                                    db.ref('adminSettings/nagadNumber').set('০১৭XXXXXXXX');
+                                    showNotification('🎉 আপনি প্রথম ইউজার! আপনি এডমিন হয়েছেন', 'success');
+                                } else {
+                                    showNotification('অ্যাকাউন্ট তৈরি! স্বাগতম', 'success');
+                                }
+                                signupName.value = '';
+                                signupPhone.value = '';
+                                signupEmail.value = '';
+                                signupAddress.value = '';
+                                signupPassword.value = '';
+                            }).catch(err => showNotification('সাইনআপ ব্যর্থ: ' + err.message, 'error'));
+                        });
+                    });
+                }).catch(err => showNotification('সাইনআপ ত্রুটি: ' + err.message, 'error'));
+            });
+
+            // ===== SEND MONEY =====
+            document.getElementById('sendMoneyBtn').addEventListener('click', function() {
+                const uid = currentUserId.value;
+                if (!uid) return showNotification('আপনি লগইন নন', 'error');
+                const receiver = receiverPhone.value.trim();
+                const amount = parseFloat(sendAmount.value);
+                if (!receiver || !amount || amount <= 0) {
+                    showNotification('সঠিক প্রাপক ও পরিমাণ দিন', 'error');
+                    return;
+                }
+
+                db.ref('users/' + uid + '/balance').once('value').then(snap => {
+                    const senderBalance = snap.val() || 0;
+                    if (senderBalance < amount) {
+                        showNotification('ব্যালেন্স অপর্যাপ্ত!', 'error');
+                        return;
+                    }
+
+                    db.ref('users').orderByChild('phone').equalTo(receiver).once('value').then(snap2 => {
+                        let receiverKey = null;
+                        snap2.forEach(child => {
+                            if (child.key !== uid) {
+                                receiverKey = child.key;
+                                return true;
+                            }
+                        });
+                        if (!receiverKey) {
+                            showNotification('প্রাপক পাওয়া যায়নি', 'error');
+                            return;
+                        }
+
+                        const newSenderBalance = senderBalance - amount;
+                        const updates = {};
+                        updates['users/' + uid + '/balance'] = newSenderBalance;
+
+                        db.ref('users/' + receiverKey + '/balance').once('value').then(rSnap => {
+                            const recBalance = rSnap.val() || 0;
+                            updates['users/' + receiverKey + '/balance'] = recBalance + amount;
+
+                            const txRef = db.ref('transactions').push();
+                            txRef.set({
+                                userId: uid,
+                                type: 'send',
+                                amount: amount,
+                                targetPhone: receiver,
+                                receiverId: receiverKey,
+                                status: 'approved',
+                                timestamp: Date.now(),
+                                transactionId: generateTransactionId(),
+                                userName: displayName.textContent,
+                                userPhone: displayPhone.textContent
+                            });
+
+                            db.ref().update(updates).then(() => {
+                                loadUserData(uid);
+                                // Play sound for send money
+                                playSound();
+                                showNotification(`${amount} টাকা সেন্ড মানি হয়েছে ${receiver} কে`,
+                                    'success');
+                                receiverPhone.value = '';
+                                sendAmount.value = '';
+                            }).catch(err => showNotification('লেনদেন ব্যর্থ: ' + err.message,
+                            'error'));
+                        });
+                    });
+                }).catch(err => showNotification('ত্রুটি: ' + err.message, 'error'));
+            });
+
+            // ===== ADD MONEY =====
+            document.getElementById('addMoneyBtn').addEventListener('click', function() {
+                const uid = currentUserId.value;
+                if (!uid) return showNotification('লগইন করুন', 'error');
+
+                let amount = parseFloat(selectedAmount.value);
+                if (!amount || amount <= 0) {
+                    amount = parseFloat(addAmount.value);
+                }
+
+                const trxId = trxIdInput.value.trim();
+                const method = selectedPaymentMethod.value;
+
+                if (!amount || amount <= 0) {
+                    showNotification('সঠিক পরিমাণ নির্বাচন করুন বা দিন', 'error');
+                    return;
+                }
+                if (!trxId) {
+                    showNotification('TrxID অবশ্যই পূরণ করতে হবে!', 'error');
+                    return;
+                }
+
+                db.ref('users/' + uid).once('value').then(snap => {
+                    const userData = snap.val();
+                    const txRef = db.ref('transactions').push();
+                    txRef.set({
+                        userId: uid,
+                        type: 'deposit',
+                        amount: amount,
+                        paymentMethod: method,
+                        trxId: trxId,
+                        status: 'pending',
+                        timestamp: Date.now(),
+                        transactionId: generateTransactionId(),
+                        userName: userData.name || 'ইউজার',
+                        userPhone: userData.phone || ''
+                    }).then(() => {
+                        const methodName = method === 'bikash' ? 'বিকাশ' : 'নগদ';
+                        showNotification(
+                            `✅ ${amount} টাকা জমার অনুরোধ পাঠানো হয়েছে! (${methodName}) অ্যাডমিন অপেক্ষা করুন`,
+                            'success');
+                        document.querySelectorAll('.amount-select-btn').forEach(btn => btn.classList.remove(
+                            'selected'));
+                        selectedAmount.value = '0';
+                        addAmount.value = '';
+                        trxIdInput.value = '';
+                    }).catch(err => showNotification('জমা ব্যর্থ: ' + err.message, 'error'));
+                });
+            });
+
+            // ===== WITHDRAW =====
+            document.getElementById('withdrawBtn').addEventListener('click', function() {
+                const uid = currentUserId.value;
+                if (!uid) return showNotification('লগইন করুন', 'error');
+                const phone = withdrawPhone.value.trim();
+                const amount = parseFloat(withdrawAmount.value);
+                const method = selectedWithdrawMethod.value;
+                const operator = selectedOperator.value;
+
+                if (!phone || phone.length < 11) {
+                    showNotification('সঠিক নাম্বার দিন (01XXXXXXXXX)', 'error');
+                    return;
+                }
+                if (!amount || amount <= 0) {
+                    showNotification('সঠিক পরিমাণ দিন', 'error');
+                    return;
+                }
+
+                db.ref('users/' + uid + '/balance').once('value').then(snap => {
+                    const currentBalance = snap.val() || 0;
+                    if (currentBalance < amount) {
+                        showNotification('ব্যালেন্স অপর্যাপ্ত!', 'error');
+                        return;
+                    }
+
+                    db.ref('users/' + uid).once('value').then(userSnap => {
+                        const userData = userSnap.val();
+                        const txRef = db.ref('transactions').push();
+                        const txData = {
+                            userId: uid,
+                            type: 'withdraw',
+                            amount: amount,
+                            targetPhone: phone,
+                            withdrawMethod: method,
+                            status: 'pending',
+                            timestamp: Date.now(),
+                            transactionId: generateTransactionId(),
+                            userName: userData.name || 'ইউজার',
+                            userPhone: userData.phone || ''
+                        };
+                        if (method === 'recharge') {
+                            txData.operator = operator;
+                        }
+                        txRef.set(txData).then(() => {
+                            const methodName = method === 'bikash' ? 'বিকাশ' :
+                                method === 'nagad' ? 'নগদ' : 'রিচার্জ';
+                            showNotification(
+                                `✅ ${amount} টাকা ${methodName} এর অনুরোধ পাঠানো হয়েছে! অ্যাডমিন অপেক্ষা করুন`,
+                                'success');
+                            withdrawPhone.value = '';
+                            withdrawAmount.value = '';
+                        }).catch(err => showNotification('উত্তোলন ব্যর্থ: ' + err.message,
+                        'error'));
+                    });
+                });
+            });
+
+            // ===== INITIAL STATE =====
+            showTransactionPanel('send');
+            setAuthTab('loginTab');
+            selectPayment('bikash');
+            selectWithdrawMethod('bikash');
+            selectOperator('gp');
+            loadBanners();
+
+        })();
+    </script>
+</body>
+</html>
